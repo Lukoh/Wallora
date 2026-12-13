@@ -1,0 +1,6 @@
+-keepattributes Signature,InnerClasses,EnclosingMethod,RuntimeVisibleAnnotations,RuntimeInvisibleAnnotations
+-keepclassmembers,allowoptimization class com.wallora.core.network.model.** { *** Companion; }
+-keepnames class com.wallora.core.data.worker.** { *; }
+-keepnames class com.wallora.core.model.** extends java.lang.Enum
+-keepclassmembers enum com.wallora.core.model.** { *; }
+-keep class com.wallora.feature.common.navigation.** { *; }

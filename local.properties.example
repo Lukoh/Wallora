@@ -1,0 +1,8 @@
+# Copy to local.properties without overwriting your Android SDK setting.
+# Do not place client secrets in this file. See auth-bridge/README.md.
+AUTH_BRIDGE=
+GOOGLE_WEB_CLIENT_ID=
+KAKAO_REST_API_KEY=
+FACEBOOK_APP_ID=
+UNSPLASH_ACCESS_KEY=
+UNSPLASH_APPROVED=false
