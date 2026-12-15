@@ -80,13 +80,13 @@ private val TOP_LEVEL_TABS = listOf(
     ),
     TopLevelTab(
         key = BookmarksRoute,
-        label = "보관함",
+        label = "Archive",
         selectedIcon = Icons.Filled.Bookmarks,
         unselectedIcon = Icons.Outlined.Bookmarks,
     ),
     TopLevelTab(
         key = SettingsRoute,
-        label = "설정",
+        label = "Setting",
         selectedIcon = Icons.Filled.Settings,
         unselectedIcon = Icons.Outlined.Settings,
     ),
