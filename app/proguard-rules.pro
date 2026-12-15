@@ -1,6 +1,8 @@
 -keepattributes Signature,InnerClasses,EnclosingMethod,RuntimeVisibleAnnotations,RuntimeInvisibleAnnotations
--keepclassmembers,allowoptimization class com.wallora.core.network.model.** { *** Companion; }
--keepnames class com.wallora.core.data.worker.** { *; }
--keepnames class com.wallora.core.model.** extends java.lang.Enum
--keepclassmembers enum com.wallora.core.model.** { *; }
--keep class com.wallora.feature.common.navigation.** { *; }
+-keepclassmembers,allowoptimization class com.goforer.wallora.core.network.model.** { *** Companion; }
+-keepnames class com.goforer.wallora.core.data.worker.** { *; }
+-keepnames class com.goforer.wallora.core.model.** extends java.lang.Enum
+-keepclassmembers enum com.goforer.wallora.core.model.** { *; }
+-keep class com.goforer.wallora.feature.common.navigation.** { *; }
+-keepclassmembers class com.goforer.wallora.feature.common.navigation.** { *** Companion; }
+-keepnames class * implements androidx.navigation3.runtime.NavKey

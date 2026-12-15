@@ -36,7 +36,7 @@ User accounts, ID/password verification, and personal bookmarks are stored local
 
 | Specification Item | Source Location | Implemented Behavior |
 | --- | --- | --- |
-| App Entry & Navigation | `app`, `feature/common` | Type-safe routing, auth result delivery, restoration of quality and target screen for pending requests |
+| App Entry & Jetpack Navigation 3 | `app`, `feature/common`, `feature/*/navigation` | `@Serializable NavKey` & `NavDisplay` multi-backstack (`NavigationState`/`Navigator`), `ResultEventBus` auth return delivery, Hilt `@AssistedInject` route scoping, `DialogSceneStrategy` modal spec dialog, and Material 3 Adaptive `ListDetailSceneStrategy` 2-pane tablet/foldable layout with `NavigationRail` |
 | Search & Feed | `feature/gallery`, `feature/popularphotos` | 10 recent searches, keyword and portrait filters, Paging 3, Room caching and refresh |
 | Photo Detail | `feature/common`, `core/data` | Clock and date preview, device dimension calculation, MediaStore, DownloadManager, and WallpaperManager |
 | Membership & Auth | `feature/auth`, `core/network`, `core/datastore` | Credential Manager, browser auth, issuer-specific user ID verification, Keystore-based token encryption |
@@ -44,7 +44,7 @@ User accounts, ID/password verification, and personal bookmarks are stored local
 | Settings & Auto-Rotation | `feature/setting`, `core/data` | Account and login timestamp re-validation on WorkManager execution, candidate deduplication, job cancellation on logout |
 | Common Infrastructure | `core/model`, `core/common`, `core/domain`, `core/ui`, `baselineprofile` | Shared conventions, use cases, theme and UI components, startup performance benchmarking code |
 
-Configured with Kotlin 2.1.20, KSP 2, AGP 8.9.2, Gradle 8.13, Android SDK 36, and Compose BOM 2025.04.01. All dependencies are managed in `gradle/libs.versions.toml`.
+Configured with Kotlin 2.2.10, KSP 2.3.6, AGP 9.4.1, Gradle 9.6.0, Android SDK 36, Compose BOM 2025.11.00, Jetpack Navigation 3 (`1.0.0`), Lifecycle ViewModel Navigation 3 (`2.10.0`), Material 3 Adaptive Navigation 3 (`1.3.0-alpha04`), and Hilt Lifecycle ViewModel Compose (`1.3.0`). All dependencies are managed in `gradle/libs.versions.toml`.
 
 ## Data Migration from Existing Installations
 

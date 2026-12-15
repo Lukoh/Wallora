@@ -3,7 +3,7 @@ from pathlib import Path
 import sqlite3
 import re
 
-src = Path("core/database/src/main/kotlin/com/wallora/core/database")
+src = Path("core/database/src/main/kotlin/com/goforer/wallora/core/database")
 ddl = (src / "WalloraDatabase.kt").read_text(encoding="utf-8")
 statements = re.findall(r'db\.execSQL\("([^"]+)"\)', ddl)
 assert len(statements) >= 10

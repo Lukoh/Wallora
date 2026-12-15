@@ -4,7 +4,6 @@ import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.toRoute
 import com.goforer.wallora.core.domain.ApplyPhoneWallpaperUseCase
 import com.goforer.wallora.core.domain.DownloadWallpaperUseCase
 import com.goforer.wallora.core.domain.GetPhotoDetailUseCase
@@ -16,6 +15,9 @@ import com.goforer.wallora.core.model.Photo
 import com.goforer.wallora.core.model.WallpaperQuality
 import com.goforer.wallora.core.model.WallpaperTarget
 import com.goforer.wallora.feature.common.navigation.PhotoDetailRoute
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,7 +28,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 sealed interface PendingWallpaperAction {
     data class Download(val widthPx: Int, val heightPx: Int) : PendingWallpaperAction
@@ -55,8 +56,9 @@ sealed interface PhotoDetailEffect {
     data class LaunchSystemWallpaperCropper(val contentUri: Uri) : PhotoDetailEffect
 }
 
-@HiltViewModel
-class PhotoDetailViewModel @Inject constructor(
+@HiltViewModel(assistedFactory = PhotoDetailViewModel.Factory::class)
+class PhotoDetailViewModel @AssistedInject constructor(
+    @Assisted private val route: PhotoDetailRoute,
     private val savedStateHandle: SavedStateHandle,
     private val getPhotoDetailUseCase: GetPhotoDetailUseCase,
     private val manageBookmarksUseCase: ManageBookmarksUseCase,
@@ -66,7 +68,10 @@ class PhotoDetailViewModel @Inject constructor(
     private val applyPhoneWallpaperUseCase: ApplyPhoneWallpaperUseCase,
 ) : ViewModel() {
 
-    private val route = savedStateHandle.toRoute<PhotoDetailRoute>()
+    @AssistedFactory
+    interface Factory {
+        fun create(route: PhotoDetailRoute): PhotoDetailViewModel
+    }
 
     private val _uiState = MutableStateFlow(PhotoDetailUiState())
     val uiState: StateFlow<PhotoDetailUiState> = _uiState.asStateFlow()
@@ -89,7 +94,9 @@ class PhotoDetailViewModel @Inject constructor(
         }
         set(action) {
             if (action == null) {
-                listOf("pw","ph","pt","pq","pending","confirmed").forEach { savedStateHandle.remove<Any>(it) }
+                listOf("pw", "ph", "pt", "pq", "pending", "confirmed").forEach {
+                    savedStateHandle.remove<Any>(it)
+                }
                 return
             }
             val (type, w, h) = when (action) {
@@ -115,8 +122,12 @@ class PhotoDetailViewModel @Inject constructor(
     private fun resumeIfReady() {
         val state = _uiState.value
         val action = pendingAction ?: return
-        if (savedStateHandle.get<Boolean>("confirmed") != true || state.photo == null || !state.authSession.isAuthenticated) return
-        val quality = savedStateHandle.get<String>("pq")?.let { WallpaperQuality.valueOf(it) } ?: state.selectedQuality
+        if (savedStateHandle.get<Boolean>("confirmed") != true ||
+            state.photo == null ||
+            !state.authSession.isAuthenticated
+        ) return
+        val quality = savedStateHandle.get<String>("pq")?.let { WallpaperQuality.valueOf(it) }
+            ?: state.selectedQuality
         pendingAction = null
         onSelectQuality(quality)
         when (action) {
