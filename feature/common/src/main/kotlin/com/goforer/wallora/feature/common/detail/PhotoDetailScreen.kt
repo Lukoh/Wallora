@@ -325,20 +325,48 @@ fun PhotoDetailRouteScreen(
                             }
                         }
 
-                        Text(
-                            text = photo.user.name,
-                            modifier = Modifier.clickable(enabled = photo.user.id != "studio") {
-                                val url = "https://unsplash.com/@" + Uri.encode(photo.user.username) +
-                                    "?utm_source=wallora&utm_medium=referral"
-                                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
-                            },
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White,
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable(enabled = photo.user.id != "studio") {
+                                    val url = "https://unsplash.com/@" + Uri.encode(photo.user.username) +
+                                        "?utm_source=wallora&utm_medium=referral"
+                                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                                }
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                modifier = Modifier.size(38.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text(
+                                        text = photo.user.name.take(1).uppercase(),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                                    )
+                                }
+                            }
+                            Column {
+                                Text(
+                                    text = photo.user.name,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White,
+                                )
+                                Text(
+                                    text = if (photo.user.id == "studio") "Wallora Studio Creator" else "@${photo.user.username} · Unsplash",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color.White.copy(alpha = 0.75f),
+                                )
+                            }
+                        }
+
                         Text(
                             text = buildString {
-                                append(if (photo.user.id == "studio") "Studio · " else "Unsplash · ")
                                 append("원본 ${photo.resolutionLabel}")
                                 append(" • 내 기기 ${screenWidthPx}×${screenHeightPx}")
                                 photo.locationName?.let { append(" • $it") }
