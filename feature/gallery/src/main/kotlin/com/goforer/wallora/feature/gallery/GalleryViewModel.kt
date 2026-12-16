@@ -26,7 +26,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class GalleryUiState(
-    val searchInput: String = DEFAULT_QUERY,
+    val searchInput: String = "",
     val activeQuery: String = DEFAULT_QUERY,
     val portraitOnly: Boolean = true,
     val recentSearches: List<String> = emptyList(),
@@ -59,7 +59,7 @@ class GalleryViewModel @Inject constructor(
         key = KEY_ACTIVE_QUERY,
         initialValue = GalleryUiState.DEFAULT_QUERY,
     )
-    private val searchInputFlow = MutableStateFlow(activeQueryFlow.value)
+    private val searchInputFlow = MutableStateFlow("")
     private val portraitOnlyFlow = savedStateHandle.getStateFlow("gallery.portrait", true)
 
     private val searchHeaderFlow = combine(

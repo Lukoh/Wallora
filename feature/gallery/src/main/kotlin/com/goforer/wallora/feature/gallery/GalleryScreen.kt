@@ -8,14 +8,15 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.NotificationsNone
@@ -32,6 +33,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -121,25 +123,44 @@ internal fun GalleryScreen(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 4.dp),
             inputField = {
-                SearchBarDefaults.InputField(
-                    query = uiState.searchInput,
-                    onQueryChange = onSearchInputChange,
-                    onSearch = { query ->
-                        onSearchSubmit(query)
-                        searchExpanded = false
-                    },
-                    expanded = searchExpanded,
-                    onExpandedChange = { searchExpanded = it },
-                    placeholder = { Text("배경화면 테마 검색 (예: Aurora, Minimal)") },
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = "검색") },
-                    trailingIcon = {
-                        if (uiState.searchInput.isNotEmpty()) {
-                            IconButton(onClick = { onSearchInputChange("") }) {
-                                Icon(Icons.Default.Clear, contentDescription = "지우기")
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.CenterEnd,
+                ) {
+                    SearchBarDefaults.InputField(
+                        query = uiState.searchInput,
+                        onQueryChange = onSearchInputChange,
+                        onSearch = { query ->
+                            onSearchSubmit(query)
+                            searchExpanded = false
+                        },
+                        expanded = searchExpanded,
+                        onExpandedChange = { searchExpanded = it },
+                        placeholder = { Text("Minimal Wallpaper 검색 (예: Aurora, City)") },
+                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = "검색") },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+
+                    if (uiState.searchInput.isNotEmpty()) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            shape = CircleShape,
+                            modifier = Modifier
+                                .padding(end = 14.dp)
+                                .size(22.dp)
+                                .clickable { onSearchInputChange("") },
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = "검색어 지우기",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(13.dp),
+                                )
                             }
                         }
-                    },
-                )
+                    }
+                }
             },
             expanded = searchExpanded,
             onExpandedChange = { searchExpanded = it },
