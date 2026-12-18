@@ -27,8 +27,8 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun WalloraDetailPlaceholder(
-    title: String = "배경화면을 선택해 미리보기",
-    description: String = "왼쪽 목록에서 배경화면을 탭하면 고화질 원본 미리보기, 잠금화면 시계 오버레이, 다운로드 및 배경화면 바로 적용 기능을 이곳에서 실행할 수 있습니다.",
+    title: String = "Select a wallpaper to preview",
+    description: String = "Tap a wallpaper from the left list to view high-resolution preview, lock screen clock overlay, download, and apply wallpaper features here.",
     modifier: Modifier = Modifier,
 ) {
     Surface(

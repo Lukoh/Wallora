@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
@@ -38,13 +37,13 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.goforer.wallora.core.model.Photo
+import com.goforer.wallora.core.ui.theme.WalloraDesignSystem
 
 @Composable
 fun PhotoStaggeredCard(
@@ -64,10 +63,10 @@ fun PhotoStaggeredCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(WalloraDesignSystem.shapes.card)
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(20.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
+        shape = WalloraDesignSystem.shapes.card,
+        elevation = CardDefaults.cardElevation(defaultElevation = WalloraDesignSystem.spacing.nano),
     ) {
         Box(
             modifier = Modifier
@@ -84,14 +83,14 @@ fun PhotoStaggeredCard(
                     .memoryCacheKey("wallora-thumb:" + photo.id)
                     .crossfade(true)
                     .build(),
-                contentDescription = photo.description ?: "${photo.user.name}의 배경화면",
+                contentDescription = photo.description ?: "Wallpaper by ${photo.user.name}",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
             )
 
             if (failed.value) {
                 Text(
-                    text = "이미지를 열 수 없습니다.",
+                    text = "Unable to open image.",
                     color = Color.White,
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.align(Alignment.Center)
@@ -102,30 +101,30 @@ fun PhotoStaggeredCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(10.dp),
+                    .padding(WalloraDesignSystem.spacing.medium),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.extraSmall),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (rankBadge != null) {
                         val rankBrush = when (rankBadge) {
-                            1 -> Brush.horizontalGradient(listOf(Color(0xFFFFD700), Color(0xFFFFA500)))
-                            2 -> Brush.horizontalGradient(listOf(Color(0xFFE0E0E0), Color(0xFF9E9E9E)))
-                            3 -> Brush.horizontalGradient(listOf(Color(0xFFCD7F32), Color(0xFF8B4513)))
+                            1 -> Brush.horizontalGradient(listOf(WalloraDesignSystem.colors.rankGold, WalloraDesignSystem.colors.rankOrange))
+                            2 -> Brush.horizontalGradient(listOf(WalloraDesignSystem.colors.rankSilver, Color(0xFF9E9E9E)))
+                            3 -> Brush.horizontalGradient(listOf(WalloraDesignSystem.colors.rankBronze, Color(0xFF8B4513)))
                             else -> null
                         }
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(WalloraDesignSystem.shapes.chip)
                                 .background(
                                     rankBrush ?: Brush.linearGradient(
                                         listOf(Color.Black.copy(alpha = 0.65f), Color.Black.copy(alpha = 0.65f))
                                     )
                                 )
-                                .padding(horizontal = 9.dp, vertical = 4.dp),
+                                .padding(horizontal = WalloraDesignSystem.spacing.chipHorizontalPadding, vertical = WalloraDesignSystem.spacing.extraSmall),
                         ) {
                             Text(
                                 text = "#$rankBadge",
@@ -138,19 +137,19 @@ fun PhotoStaggeredCard(
 
                     if (photo.isPortraitWallpaperReady) {
                         Surface(
-                            color = Color.Black.copy(alpha = 0.55f),
-                            shape = RoundedCornerShape(10.dp),
+                            color = WalloraDesignSystem.colors.overlayBackground,
+                            shape = WalloraDesignSystem.shapes.chip,
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
+                                modifier = Modifier.padding(horizontal = WalloraDesignSystem.spacing.compact, vertical = WalloraDesignSystem.spacing.extraSmall),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(3.dp),
+                                horizontalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.nano),
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Smartphone,
-                                    contentDescription = "세로형 배경화면",
+                                    contentDescription = "Portrait wallpaper",
                                     tint = Color.White,
-                                    modifier = Modifier.size(12.dp),
+                                    modifier = Modifier.size(WalloraDesignSystem.spacing.medium),
                                 )
                                 Text(
                                     text = "9:16",
@@ -166,13 +165,13 @@ fun PhotoStaggeredCard(
 
                 if (onBookmarkToggle != null) {
                     Surface(
-                        color = Color.Black.copy(alpha = 0.55f),
-                        shape = CircleShape,
-                        modifier = Modifier.size(34.dp),
+                        color = WalloraDesignSystem.colors.overlayBackground,
+                        shape = WalloraDesignSystem.shapes.pill,
+                        modifier = Modifier.size(WalloraDesignSystem.spacing.actionButtonSize),
                     ) {
                         IconButton(
                             onClick = onBookmarkToggle,
-                            modifier = Modifier.size(34.dp),
+                            modifier = Modifier.size(WalloraDesignSystem.spacing.actionButtonSize),
                         ) {
                             Icon(
                                 imageVector = if (isBookmarked) {
@@ -180,9 +179,9 @@ fun PhotoStaggeredCard(
                                 } else {
                                     Icons.Default.BookmarkBorder
                                 },
-                                contentDescription = "보관함 저장",
-                                tint = if (isBookmarked) Color(0xFFFFD166) else Color.White,
-                                modifier = Modifier.size(18.dp),
+                                contentDescription = "Save to archive",
+                                tint = if (isBookmarked) WalloraDesignSystem.colors.goldBookmark else Color.White,
+                                modifier = Modifier.size(WalloraDesignSystem.spacing.iconMedium),
                             )
                         }
                     }
@@ -196,10 +195,10 @@ fun PhotoStaggeredCard(
                     .fillMaxWidth()
                     .background(
                         Brush.verticalGradient(
-                            colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.82f))
+                            colors = listOf(Color.Transparent, WalloraDesignSystem.colors.scrimDark)
                         )
                     )
-                    .padding(horizontal = 12.dp, vertical = 10.dp)
+                    .padding(horizontal = WalloraDesignSystem.spacing.medium, vertical = WalloraDesignSystem.spacing.medium)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -222,8 +221,8 @@ fun PhotoStaggeredCard(
                         // User Avatar Initial Circle
                         Box(
                             modifier = Modifier
-                                .size(22.dp)
-                                .clip(CircleShape)
+                                .size(WalloraDesignSystem.spacing.avatarSmall)
+                                .clip(WalloraDesignSystem.shapes.pill)
                                 .background(MaterialTheme.colorScheme.primaryContainer),
                             contentAlignment = Alignment.Center,
                         ) {
@@ -235,7 +234,7 @@ fun PhotoStaggeredCard(
                                 fontSize = 10.sp,
                             )
                         }
-                        Spacer(Modifier.width(6.dp))
+                        Spacer(Modifier.width(WalloraDesignSystem.spacing.extraSmall))
                         Text(
                             text = if (photo.user.id == "studio") photo.user.name else photo.user.name,
                             style = MaterialTheme.typography.labelMedium,
@@ -248,13 +247,13 @@ fun PhotoStaggeredCard(
 
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(3.dp),
+                        horizontalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.nano),
                     ) {
                         Icon(
                             imageVector = Icons.Default.Favorite,
-                            contentDescription = "좋아요",
-                            tint = Color(0xFFFF6B81),
-                            modifier = Modifier.size(13.dp),
+                            contentDescription = "Likes",
+                            tint = WalloraDesignSystem.colors.heartRed,
+                            modifier = Modifier.size(WalloraDesignSystem.spacing.iconSmall),
                         )
                         Text(
                             text = "${photo.likes}",

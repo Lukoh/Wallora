@@ -41,7 +41,7 @@ class DownloadReceiptWorker @AssistedInject constructor(
                         photoThumbUrl = inputData.getString("thumb").orEmpty(),
                         photographerName = inputData.getString("name").orEmpty(),
                         actionTypeName = WallpaperActionType.DOWNLOAD.name,
-                        detailMessage = inputData.getString("quality").orEmpty() + " · Pictures/Wallora에 저장",
+                        detailMessage = inputData.getString("quality").orEmpty() + " · Saved to Pictures/Wallora",
                         actorAccountLabel = inputData.getString("actor").orEmpty(),
                         createdAtMillis = System.currentTimeMillis()
                     ))

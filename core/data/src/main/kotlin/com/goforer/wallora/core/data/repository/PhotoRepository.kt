@@ -89,7 +89,7 @@ class PhotoRepositoryImpl @Inject constructor(
         val owner = preferences.authSession.first().accountId
         val isSaved = database.bookmarkPhotoDao().isBookmarked(photoId, owner)
 
-        // 1) 북마크 보관함 또는 인기 피드 로컬 캐시에서 즉시 방출
+        // 1) Immediately emit from bookmark archive or popular feed local cache
         val cachedBookmark = database.bookmarkPhotoDao().getBookmarkById(photoId, owner)?.toExternalModel()
         val cachedPopular = database.popularPhotoDao().getPhotoById(photoId)?.toExternalModel(isSaved)
         val localHit = cachedBookmark ?: cachedPopular ?: DemoWallpaperCatalog.findById(photoId)
@@ -99,7 +99,7 @@ class PhotoRepositoryImpl @Inject constructor(
             emit(localHit)
         }
 
-        // 2) API 키가 있고 실제 Unsplash ID인 경우 최신 상세 정보(EXIF, 위치 등) 조회
+        // 2) Fetch latest detail info (EXIF, location, etc.) if API key is available and it's a real Unsplash ID
         if (hasApiKey && !photoId.startsWith("wallora-")) {
             val remoteDetail = try {
                 apiService.getPhotoDetail(photoId).toExternalModel(isSaved)
@@ -109,7 +109,7 @@ class PhotoRepositoryImpl @Inject constructor(
             }
             emit(remoteDetail)
         } else if (localHit == null) {
-            throw IllegalStateException("요청한 사진($photoId)을 찾을 수 없습니다.")
+            throw IllegalStateException("Requested photo ($photoId) not found.")
         }
     }.flowOn(ioDispatcher)
 

@@ -8,6 +8,7 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import com.goforer.wallora.core.model.ThemeMode
@@ -44,6 +45,9 @@ private val WalloraLightColors = lightColorScheme(
 fun WalloraTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     useDynamicColor: Boolean = true,
+    spacing: WalloraSpacing = WalloraSpacing(),
+    shapes: WalloraShapes = WalloraShapes(),
+    colors: WalloraColors = WalloraColors(),
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -61,8 +65,14 @@ fun WalloraTheme(
         else -> WalloraLightColors
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        content = content,
-    )
+    CompositionLocalProvider(
+        LocalWalloraSpacing provides spacing,
+        LocalWalloraShapes provides shapes,
+        LocalWalloraColors provides colors,
+    ) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            content = content,
+        )
+    }
 }

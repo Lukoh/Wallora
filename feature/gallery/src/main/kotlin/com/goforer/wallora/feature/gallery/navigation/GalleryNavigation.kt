@@ -18,8 +18,8 @@ fun EntryProviderScope<NavKey>.galleryEntry(
         metadata = ListDetailSceneStrategy.listPane(
             detailPlaceholder = {
                 WalloraDetailPlaceholder(
-                    title = "갤러리에서 배경화면을 선택하세요",
-                    description = "검색어 또는 세로 비율 필터로 원하는 배경화면을 찾은 뒤 사진을 탭하면, 오른쪽 패널에서 4K 미리보기와 잠금화면 시계 오버레이를 바로 확인할 수 있습니다.",
+                    title = "Select a wallpaper from the gallery",
+                    description = "Search or filter wallpapers by portrait ratio, then tap a photo to check 4K preview and lock screen clock overlay in the right panel.",
                 )
             },
         ),

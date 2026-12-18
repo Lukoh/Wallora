@@ -35,10 +35,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.goforer.wallora.core.ui.component.PhotoStaggeredCard
+import com.goforer.wallora.core.ui.theme.WalloraDesignSystem
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,12 +54,12 @@ fun BookmarksRouteScreen(
             title = {
                 Column {
                     Text(
-                        text = "내 배경화면 보관함",
+                        text = "My Wallpaper Archive",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
-                        text = "저장된 배경화면 ${uiState.photos.size}장 · Studio는 오프라인 지원",
+                        text = "${uiState.photos.size} saved wallpapers · Studio offline support",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -70,18 +70,18 @@ fun BookmarksRouteScreen(
                     IconButton(onClick = viewModel::onClearAllBookmarks) {
                         Icon(
                             imageVector = Icons.Default.DeleteSweep,
-                            contentDescription = "보관함 전체 비우기",
+                            contentDescription = "Clear entire archive",
                         )
                     }
                 }
             }
         )
 
-        // 자동 배경화면 스케줄러 연동 배너 카드
+        // Auto wallpaper scheduler integration banner card
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 6.dp),
+                .padding(horizontal = WalloraDesignSystem.spacing.large, vertical = WalloraDesignSystem.spacing.compact),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.secondaryContainer,
             ),
@@ -89,14 +89,14 @@ fun BookmarksRouteScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(horizontal = WalloraDesignSystem.spacing.large, vertical = WalloraDesignSystem.spacing.medium),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Row(
                     modifier = Modifier.weight(1f),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.medium),
                 ) {
                     Icon(
                         imageVector = Icons.Default.AutoAwesome,
@@ -106,16 +106,16 @@ fun BookmarksRouteScreen(
                     Column {
                         Text(
                             text = if (uiState.isBookmarkAutoWallpaperActive) {
-                                "보관함 자동 배경화면 실행 중 (${uiState.autoIntervalLabel})"
+                                "Archive auto wallpaper running (${uiState.autoIntervalLabel})"
                             } else {
-                                "보관함 사진으로 자동 배경화면 설정하기"
+                                "Set auto wallpaper using archive photos"
                             },
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                         )
                         Text(
-                            text = "원하는 주기마다 보관함 사진으로 휴대폰 배경을 자동 교체합니다.",
+                            text = "Automatically rotates your phone wallpaper using archive photos at set intervals.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f),
                         )
@@ -123,19 +123,19 @@ fun BookmarksRouteScreen(
                 }
 
                 TextButton(onClick = onNavigateToAutoWallpaperSettings) {
-                    Text("설정")
+                    Text("Settings")
                 }
             }
         }
 
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            modifier = Modifier.padding(horizontal = WalloraDesignSystem.spacing.large, vertical = WalloraDesignSystem.spacing.extraSmall),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             FilterChip(
                 selected = uiState.portraitOnly,
                 onClick = viewModel::onTogglePortraitFilter,
-                label = { Text("세로형 배경화면만 보기") },
+                label = { Text("Show portrait wallpapers only") },
                 leadingIcon = { Icon(Icons.Default.Smartphone, contentDescription = null) },
             )
         }
@@ -144,7 +144,7 @@ fun BookmarksRouteScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(32.dp),
+                    .padding(WalloraDesignSystem.spacing.mega),
                 contentAlignment = Alignment.Center,
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -152,17 +152,17 @@ fun BookmarksRouteScreen(
                         imageVector = Icons.Default.Bookmarks,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
-                        modifier = Modifier.size(56.dp),
+                        modifier = Modifier.size(WalloraDesignSystem.spacing.avatarLarge),
                     )
-                    Spacer(Modifier.height(14.dp))
+                    Spacer(Modifier.height(WalloraDesignSystem.spacing.semiLarge))
                     Text(
-                        text = "아직 보관함에 저장된 배경화면이 없습니다",
+                        text = "No wallpapers saved in archive yet",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                     )
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(WalloraDesignSystem.spacing.extraSmall))
                     Text(
-                        text = "Gallery 또는 Popular 탭에서 마음에 드는 사진의 북마크 아이콘을 눌러 나만의 배경화면 컬렉션을 만들어 보세요.",
+                        text = "Tap the bookmark icon on any photo in Gallery or Popular tabs to build your custom wallpaper collection.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -171,10 +171,10 @@ fun BookmarksRouteScreen(
             }
         } else {
             LazyVerticalStaggeredGrid(
-                columns = StaggeredGridCells.Adaptive(minSize = 160.dp),
-                contentPadding = PaddingValues(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalItemSpacing = 10.dp,
+                columns = StaggeredGridCells.Adaptive(minSize = WalloraDesignSystem.spacing.gridMinSize),
+                contentPadding = PaddingValues(WalloraDesignSystem.spacing.medium),
+                horizontalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.gridSpacing),
+                verticalItemSpacing = WalloraDesignSystem.spacing.gridSpacing,
                 modifier = Modifier.fillMaxSize(),
             ) {
                 items(

@@ -38,7 +38,7 @@ data class SettingUiState(
     val authSession: AuthSession = AuthSession(),
     val settings: UserSettings = UserSettings(),
     val bookmarkCount: Int = 0,
-    val cacheSizeLabel: String = "계산 중...",
+    val cacheSizeLabel: String = "Calculating...",
 )
 
 @HiltViewModel
@@ -85,7 +85,7 @@ class SettingViewModel @Inject constructor(
     fun onSignOut() {
         viewModelScope.launch {
             signOutUseCase()
-            _messageChannel.send("로그아웃되었습니다.")
+            _messageChannel.send("Signed out.")
         }
     }
 
@@ -112,7 +112,7 @@ class SettingViewModel @Inject constructor(
                 loader.diskCache?.clear()
             }
             refreshCacheSize()
-            _messageChannel.send("이미지 메모리 및 디스크 캐시를 정리했습니다.")
+            _messageChannel.send("Cleared image memory and disk cache.")
         }
     }
 
@@ -130,15 +130,15 @@ class SettingViewModel @Inject constructor(
 
     fun onSelectAutoInterval(interval: AutoWallpaperInterval) {
         if (!uiState.value.authSession.isAuthenticated && interval != AutoWallpaperInterval.OFF) {
-            showInfoMessage("로그인 후 자동 변경을 설정하세요.")
+            showInfoMessage("Please sign in to configure auto update.")
             return
         }
         viewModelScope.launch {
             updateUserSettingsUseCase.updateAutoWallpaperInterval(interval)
             val msg = if (interval == AutoWallpaperInterval.OFF) {
-                "자동 배경화면 주기 변경이 해제되었습니다."
+                "Auto wallpaper schedule disabled."
             } else {
-                "WorkManager에 ${interval.label} 자동 배경화면 변경이 예약되었습니다."
+                "Auto wallpaper update scheduled via WorkManager (${interval.label})."
             }
             _messageChannel.send(msg)
         }
@@ -159,8 +159,8 @@ class SettingViewModel @Inject constructor(
     fun onRunAutoWallpaperNow() {
         viewModelScope.launch {
             _messageChannel.send(if (updateUserSettingsUseCase.triggerInstantAutoWallpaper())
-                "변경을 요청했습니다. 네트워크·배터리 조건이 맞으면 실행됩니다."
-            else "로그인 후 배경화면을 변경하세요.")
+                "Update requested. It will run when network and battery conditions are met."
+            else "Please sign in to change wallpaper.")
         }
     }
 

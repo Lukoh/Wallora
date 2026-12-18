@@ -38,16 +38,16 @@ class MainViewModel @Inject constructor(
                 .onSuccess { session ->
                     val message = when {
                         session.isAuthenticated && session.isUnsplashBearerConnected ->
-                            "${session.displayName}님, ${session.activeProvider.badgeText} 로그인 & Unsplash 계정(@${session.unsplashUsername}) 연동 완료!"
+                            "Welcome ${session.displayName}! Signed in with ${session.activeProvider.badgeText} & Unsplash account (@${session.unsplashUsername}) connected!"
                         session.isAuthenticated ->
-                            "${session.displayName}님, ${session.activeProvider.badgeText} 로그인 완료!"
+                            "Welcome ${session.displayName}! Signed in with ${session.activeProvider.badgeText}!"
                         else ->
-                            "소셜 인증 완료 · 로그인 ID와 비밀번호를 설정하세요."
+                            "Social authentication completed. Please set your login ID and password."
                     }
                     _oauthEvent.send(message)
                 }
                 .onFailure { err ->
-                    _oauthEvent.send("계정 인증이 취소되었거나 만료되었습니다. 다시 시도하세요.")
+                    _oauthEvent.send("Account authentication was canceled or expired. Please try again.")
                 }
         }
     }

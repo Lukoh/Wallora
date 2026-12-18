@@ -5,10 +5,10 @@ enum class AuthProvider(
     val badgeText: String,
     val isSocialProvider: Boolean,
 ) {
-    GOOGLE(label = "Google 소셜 인증", badgeText = "Google", isSocialProvider = true),
-    FACEBOOK(label = "Facebook 소셜 인증", badgeText = "Facebook", isSocialProvider = true),
-    KAKAO(label = "카카오톡 소셜 인증", badgeText = "KakaoTalk", isSocialProvider = true),
-    UNSPLASH_OAUTH(label = "Unsplash 공식 OAuth", badgeText = "Unsplash OAuth", isSocialProvider = false),
+    GOOGLE(label = "Google Social Auth", badgeText = "Google", isSocialProvider = true),
+    FACEBOOK(label = "Facebook Social Auth", badgeText = "Facebook", isSocialProvider = true),
+    KAKAO(label = "KakaoTalk Social Auth", badgeText = "KakaoTalk", isSocialProvider = true),
+    UNSPLASH_OAUTH(label = "Official Unsplash OAuth", badgeText = "Unsplash OAuth", isSocialProvider = false),
     ID_PASSWORD(label = "Wallora ID/PW", badgeText = "ID/PW", isSocialProvider = false);
 
     companion object {
@@ -36,7 +36,7 @@ data class AuthSession(
 
     val userSummaryLabel: String
         get() = if (!isAuthenticated) {
-            "비로그인 게스트"
+            "Guest"
         } else {
             val namePart = displayName.ifBlank { loginId }
             "$namePart (${activeProvider.badgeText})"

@@ -161,7 +161,7 @@ class PhotoDetailViewModel @AssistedInject constructor(
     }
 
     /**
-     * 로그인/회원가입 화면에서 인증을 마치고 복귀하면 대기 중이던 다운로드/배경화면 적용 작업을 자동 실행합니다.
+     * Automatically resumes pending download/apply actions after returning from sign in/sign up.
      */
     private fun observeAuthSessionAndResumePendingAction() {
         viewModelScope.launch {
@@ -185,7 +185,7 @@ class PhotoDetailViewModel @AssistedInject constructor(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = e.localizedMessage ?: "상세 정보를 불러올 수 없습니다.",
+                            errorMessage = e.localizedMessage ?: "Unable to load detail information.",
                         )
                     }
                 }
@@ -211,7 +211,7 @@ class PhotoDetailViewModel @AssistedInject constructor(
         val currentPhoto = _uiState.value.photo ?: return
         viewModelScope.launch {
             val saved = manageBookmarksUseCase.toggle(currentPhoto)
-            val msg = if (saved) "보관함에 배경화면을 추가했습니다." else "보관함에서 제거했습니다."
+            val msg = if (saved) "Added wallpaper to archive." else "Removed from archive."
             _effect.send(PhotoDetailEffect.ShowMessage(msg))
         }
     }
@@ -274,11 +274,11 @@ class PhotoDetailViewModel @AssistedInject constructor(
             ).onSuccess {
                 _effect.send(
                     PhotoDetailEffect.ShowMessage(
-                        if (it == 0L) "Pictures/Wallora에 저장했습니다." else "[$accountLabel] 시스템에 다운로드를 요청했습니다."
+                        if (it == 0L) "Saved to Pictures/Wallora." else "[$accountLabel] Download requested to system."
                     )
                 )
             }.onFailure { e ->
-                _effect.send(PhotoDetailEffect.ShowMessage("다운로드 실패: ${e.localizedMessage}"))
+                _effect.send(PhotoDetailEffect.ShowMessage("Download failed: ${e.localizedMessage}"))
             }
             _uiState.update { it.copy(isActionInProgress = false) }
         }
@@ -298,7 +298,7 @@ class PhotoDetailViewModel @AssistedInject constructor(
             ).onSuccess { uri ->
                 _effect.send(PhotoDetailEffect.LaunchSystemWallpaperCropper(uri))
             }.onFailure { e ->
-                _effect.send(PhotoDetailEffect.ShowMessage("파일 저장 실패: ${e.localizedMessage}"))
+                _effect.send(PhotoDetailEffect.ShowMessage("Failed to save file: ${e.localizedMessage}"))
             }
             _uiState.update { it.copy(isActionInProgress = false) }
         }
@@ -322,12 +322,12 @@ class PhotoDetailViewModel @AssistedInject constructor(
             ).onSuccess {
                 _effect.send(
                     PhotoDetailEffect.ShowMessage(
-                        "[$accountLabel] ${target.label} 배경화면 변경이 완료되었습니다!"
+                        "[$accountLabel] Wallpaper update for ${target.label} completed!"
                     )
                 )
             }.onFailure { e ->
                 _effect.send(
-                    PhotoDetailEffect.ShowMessage("배경화면 설정 실패: ${e.localizedMessage}")
+                    PhotoDetailEffect.ShowMessage("Failed to set wallpaper: ${e.localizedMessage}")
                 )
             }
             _uiState.update { it.copy(isActionInProgress = false) }

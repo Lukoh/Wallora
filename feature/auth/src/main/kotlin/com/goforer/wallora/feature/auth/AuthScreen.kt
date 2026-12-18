@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -63,12 +62,12 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.goforer.wallora.core.model.AuthProvider
 import com.goforer.wallora.core.model.SocialSignUpProfile
 import com.goforer.wallora.core.ui.component.SocialProviderButton
+import com.goforer.wallora.core.ui.theme.WalloraDesignSystem
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -108,7 +107,7 @@ fun AuthRouteScreen(
                             .build()
                             .launchUrl(context, Uri.parse(effect.url))
                     }.onFailure {
-                        snackbarHostState.showSnackbar("브라우저를 열 수 없습니다: ${it.localizedMessage}")
+                        snackbarHostState.showSnackbar("Unable to open browser: ${it.localizedMessage}")
                     }
                 }
                 is AuthEffect.LaunchGoogleCredentialManager -> {
@@ -137,7 +136,7 @@ fun AuthRouteScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Wallora 계정 및 Unsplash 인증",
+                        text = "Wallora Account & Unsplash Authentication",
                         fontWeight = FontWeight.Bold,
                     )
                 },
@@ -145,7 +144,7 @@ fun AuthRouteScreen(
                     IconButton(onClick = cancel) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "뒤로가기",
+                            contentDescription = "Back",
                         )
                     }
                 }
@@ -158,18 +157,18 @@ fun AuthRouteScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .imePadding(),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            contentPadding = PaddingValues(horizontal = WalloraDesignSystem.spacing.extraLarge, vertical = WalloraDesignSystem.spacing.medium),
+            verticalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.large),
         ) {
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.compact)) {
                     Text(
-                        text = "고화질 배경화면 다운로드 & 휴대폰 적용",
+                        text = "Download HD Wallpapers & Set Phone Background",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.ExtraBold,
                     )
                     Text(
-                        text = "구글·Facebook·카카오톡 소셜 인증으로 회원가입한 뒤, 가입한 ID/비밀번호 또는 소셜 인증으로 로그인하여 배경화면을 다운로드하고 휴대폰 배경화면을 변경하세요.",
+                        text = "Sign up with Google, Facebook, or KakaoTalk social authentication, then log in using your registered ID/password or social account to download wallpapers and customize your phone background.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -239,7 +238,7 @@ fun AuthRouteScreen(
         }
     }
 
-    // 소셜 인증 시트 (OAuth 콘솔 키 미설정 개발 환경에서도 Google/Facebook/Kakao 인증 전 과정 실행 지원)
+    // Social authentication dialog (supports testing Google/Facebook/Kakao auth flow in dev environments without OAuth console keys)
     uiState.socialDialogPrompt?.let { prompt ->
         SocialAuthInteractiveDialog(
             prompt = prompt,
@@ -266,14 +265,14 @@ private fun SignInSection(
 ) {
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
 
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.semiLarge)) {
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(
-                modifier = Modifier.padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.padding(WalloraDesignSystem.spacing.iconMedium),
+                verticalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.medium),
             ) {
                 Text(
-                    text = "회원가입한 ID / Password로 로그인",
+                    text = "Sign in with your registered ID / Password",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
@@ -281,7 +280,7 @@ private fun SignInSection(
                 OutlinedTextField(
                     value = identifier,
                     onValueChange = onIdentifierChange,
-                    label = { Text("아이디(ID) 또는 이메일") },
+                    label = { Text("ID or Email") },
                     leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(
@@ -294,7 +293,7 @@ private fun SignInSection(
                 OutlinedTextField(
                     value = password,
                     onValueChange = onPasswordChange,
-                    label = { Text("비밀번호 (Password)") },
+                    label = { Text("Password") },
                     leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
                     trailingIcon = {
                         IconButton(onClick = { passwordVisible = !passwordVisible }) {
@@ -304,7 +303,7 @@ private fun SignInSection(
                                 } else {
                                     Icons.Default.Visibility
                                 },
-                                contentDescription = "비밀번호 표시 전환",
+                                contentDescription = "Toggle password visibility",
                             )
                         }
                     },
@@ -326,13 +325,13 @@ private fun SignInSection(
                     enabled = !isLoading,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(50.dp),
-                    shape = RoundedCornerShape(14.dp),
+                        .height(WalloraDesignSystem.spacing.buttonHeight),
+                    shape = WalloraDesignSystem.shapes.button,
                 ) {
                     if (isLoading) {
-                        CircularProgressIndicator(modifier = Modifier.size(20.dp))
+                        CircularProgressIndicator(modifier = Modifier.size(WalloraDesignSystem.spacing.extraLarge))
                     } else {
-                        Text("ID / 비밀번호로 로그인", fontWeight = FontWeight.Bold)
+                        Text("Sign In with ID / Password", fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -341,11 +340,11 @@ private fun SignInSection(
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.medium),
         ) {
             HorizontalDivider(modifier = Modifier.weight(1f))
             Text(
-                text = "또는 가입한 소셜 · Unsplash 인증으로 로그인",
+                text = "Or sign in with registered Social / Unsplash authentication",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -354,28 +353,28 @@ private fun SignInSection(
 
         SocialProviderButton(
             provider = AuthProvider.KAKAO,
-            text = "카카오톡 소셜 인증으로 로그인",
+            text = "Sign in with KakaoTalk",
             enabled = !isLoading,
             onClick = { onSocialLoginClick(AuthProvider.KAKAO) },
         )
 
         SocialProviderButton(
             provider = AuthProvider.GOOGLE,
-            text = "Google 계정으로 로그인",
+            text = "Sign in with Google",
             enabled = !isLoading,
             onClick = { onSocialLoginClick(AuthProvider.GOOGLE) },
         )
 
         SocialProviderButton(
             provider = AuthProvider.FACEBOOK,
-            text = "Facebook 계정으로 로그인",
+            text = "Sign in with Facebook",
             enabled = !isLoading,
             onClick = { onSocialLoginClick(AuthProvider.FACEBOOK) },
         )
 
         SocialProviderButton(
             provider = AuthProvider.UNSPLASH_OAUTH,
-            text = "Unsplash 공식 OAuth 2.0 로그인",
+            text = "Sign in with official Unsplash OAuth 2.0",
             enabled = !isLoading,
             onClick = { onSocialLoginClick(AuthProvider.UNSPLASH_OAUTH) },
         )
@@ -397,7 +396,7 @@ private fun SignUpSection(
 ) {
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
 
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.large)) {
         // Step 1: SNS Social Verification
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -406,16 +405,16 @@ private fun SignUpSection(
             ),
         ) {
             Column(
-                modifier = Modifier.padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.padding(WalloraDesignSystem.spacing.iconMedium),
+                verticalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.gridSpacing),
             ) {
                 Text(
-                    text = "Step 1. SNS 소셜 계정 인증 (구글 · Facebook · 카카오톡)",
+                    text = "Step 1. SNS Social Account Authentication (Google · Facebook · KakaoTalk)",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    text = "원하는 SNS로 본인 인증을 완료하면 아래 ID/Password 가입 정보에 연동되어, 이후 ID/Password 또는 해당 SNS 인증 어느 쪽으로든 로그인할 수 있습니다.",
+                    text = "Complete identity verification with your preferred SNS to link it with your ID/Password below, allowing you to sign in using either method.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -423,13 +422,13 @@ private fun SignUpSection(
                 uiState.verifiedSocialProfile?.let { verified ->
                     Surface(
                         color = MaterialTheme.colorScheme.primaryContainer,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = WalloraDesignSystem.shapes.chip,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            modifier = Modifier.padding(horizontal = WalloraDesignSystem.spacing.medium, vertical = WalloraDesignSystem.spacing.medium),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.small),
                         ) {
                             Icon(
                                 imageVector = Icons.Default.CheckCircle,
@@ -438,7 +437,7 @@ private fun SignUpSection(
                             )
                             Column {
                                 Text(
-                                    text = "${verified.provider.label} 완료",
+                                    text = "${verified.provider.label} Completed",
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -455,17 +454,17 @@ private fun SignUpSection(
 
                 SocialProviderButton(
                     provider = AuthProvider.KAKAO,
-                    text = "카카오톡으로 소셜 인증하기",
+                    text = "Authenticate with KakaoTalk",
                     onClick = { onSocialVerifyClick(AuthProvider.KAKAO) },
                 )
                 SocialProviderButton(
                     provider = AuthProvider.GOOGLE,
-                    text = "Google 계정으로 소셜 인증하기",
+                    text = "Authenticate with Google",
                     onClick = { onSocialVerifyClick(AuthProvider.GOOGLE) },
                 )
                 SocialProviderButton(
                     provider = AuthProvider.FACEBOOK,
-                    text = "Facebook으로 소셜 인증하기",
+                    text = "Authenticate with Facebook",
                     onClick = { onSocialVerifyClick(AuthProvider.FACEBOOK) },
                 )
 
@@ -476,7 +475,7 @@ private fun SignUpSection(
                     },
                     modifier = Modifier.align(Alignment.End),
                 ) {
-                    Text("비밀번호 설정 없이 소셜 인증만으로 1초 가입/로그인 →")
+                    Text("Quick sign up / sign in with social authentication only →")
                 }
             }
         }
@@ -484,11 +483,11 @@ private fun SignUpSection(
         // Step 2: Set ID & Password linked to the Social Auth & Unsplash account
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(
-                modifier = Modifier.padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.padding(WalloraDesignSystem.spacing.iconMedium),
+                verticalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.medium),
             ) {
                 Text(
-                    text = "Step 2. 로그인 ID 및 Password 설정",
+                    text = "Step 2. Set Login ID and Password",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
@@ -496,7 +495,7 @@ private fun SignUpSection(
                 OutlinedTextField(
                     value = uiState.signUpLoginId,
                     onValueChange = onLoginIdChange,
-                    label = { Text("Wallora 로그인 ID (영문·숫자 등 3자 이상)") },
+                    label = { Text("Wallora Login ID (3+ characters)") },
                     leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
@@ -505,7 +504,7 @@ private fun SignUpSection(
                 OutlinedTextField(
                     value = uiState.signUpDisplayName,
                     onValueChange = onDisplayNameChange,
-                    label = { Text("닉네임 / 이름") },
+                    label = { Text("Nickname / Display Name") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -514,7 +513,7 @@ private fun SignUpSection(
                     value = uiState.signUpEmail,
                     onValueChange = onEmailChange,
                     readOnly = true,
-                    label = { Text("이메일") },
+                    label = { Text("Email") },
                     leadingIcon = { Icon(Icons.Default.Email, contentDescription = null) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
@@ -524,7 +523,7 @@ private fun SignUpSection(
                 OutlinedTextField(
                     value = uiState.signUpPassword,
                     onValueChange = onPasswordChange,
-                    label = { Text("비밀번호 (6자 이상)") },
+                    label = { Text("Password (6+ characters)") },
                     leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
                     trailingIcon = {
                         IconButton(onClick = { passwordVisible = !passwordVisible }) {
@@ -550,7 +549,7 @@ private fun SignUpSection(
                 OutlinedTextField(
                     value = uiState.signUpPasswordConfirm,
                     onValueChange = onPasswordConfirmChange,
-                    label = { Text("비밀번호 확인") },
+                    label = { Text("Confirm Password") },
                     leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
                     visualTransformation = if (passwordVisible) {
                         VisualTransformation.None
@@ -566,10 +565,10 @@ private fun SignUpSection(
                     enabled = !uiState.isLoading && uiState.verifiedSocialProfile != null,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(52.dp),
-                    shape = RoundedCornerShape(14.dp),
+                        .height(WalloraDesignSystem.spacing.buttonHeightLarge),
+                    shape = WalloraDesignSystem.shapes.button,
                 ) {
-                    Text("회원가입 완료 및 로그인", fontWeight = FontWeight.Bold)
+                    Text("Complete Sign Up & Sign In", fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -579,12 +578,12 @@ private fun SignUpSection(
             onClick = onOpenUnsplashOfficialJoin,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(48.dp),
-            shape = RoundedCornerShape(14.dp),
+                .height(WalloraDesignSystem.spacing.buttonHeightSmall),
+            shape = WalloraDesignSystem.shapes.button,
         ) {
             Icon(Icons.Default.OpenInBrowser, contentDescription = null)
-            Spacer(Modifier.size(8.dp))
-            Text("Unsplash 공식 웹사이트(unsplash.com/join) 가입 열기")
+            Spacer(Modifier.size(WalloraDesignSystem.spacing.small))
+            Text("Open Official Unsplash Join Page (unsplash.com/join)")
         }
     }
 }
@@ -605,35 +604,35 @@ private fun SocialAuthInteractiveDialog(
         mutableStateOf("wallora_user@$defaultDomain")
     }
     var nickname by rememberSaveable(prompt.provider) {
-        mutableStateOf("${prompt.provider.badgeText} 사용자")
+        mutableStateOf("${prompt.provider.badgeText} User")
     }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "개발용 데모 · ${prompt.provider.label}",
+                text = "Development Demo · ${prompt.provider.label}",
                 fontWeight = FontWeight.Bold,
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.gridSpacing)) {
                 Text(
-                    text = "개발용 가상 계정입니다. 실제 소셜 인증은 진행되지 않습니다. 개인 정보는 입력하지 마세요.",
+                    text = "This is a virtual test account for development. No actual social authentication occurs. Do not enter personal information.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 OutlinedTextField(
                     value = email,
                     onValueChange = { email = it },
-                    label = { Text("${prompt.provider.badgeText} 계정 이메일") },
+                    label = { Text("${prompt.provider.badgeText} Account Email") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
                     value = nickname,
                     onValueChange = { nickname = it },
-                    label = { Text("프로필 이름") },
+                    label = { Text("Profile Name") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -653,12 +652,12 @@ private fun SocialAuthInteractiveDialog(
                     )
                 }
             ) {
-                Text("테스트 계정 사용")
+                Text("Use Test Account")
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("취소")
+                Text("Cancel")
             }
         }
     )

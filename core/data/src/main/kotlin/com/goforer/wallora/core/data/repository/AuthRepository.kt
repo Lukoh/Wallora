@@ -29,6 +29,7 @@ import kotlinx.coroutines.sync.withLock
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
+import androidx.core.net.toUri
 
 interface AuthRepository {
     val authSession: Flow<AuthSession>
@@ -43,19 +44,19 @@ interface AuthRepository {
     fun googleChallenge(signup: Boolean): String
     suspend fun verifyProfile(profile: SocialSignUpProfile, signup: Boolean, nonce: String): Result<Unit>
 
-    /** SNS(Google, Facebook, 카카오톡) 소셜 인증 정보 + ID/Password로 Unsplash 연동 회원가입 */
+    /** Social authentication info (Google, Facebook, KakaoTalk) + ID/Password sign-up linked with Unsplash */
     suspend fun registerAccount(request: SignUpRequest): Result<AuthSession>
 
-    /** 가입한 ID(또는 이메일) 및 Password로 로그인 */
+    /** Sign in with registered ID (or email) and Password */
     suspend fun signInWithIdPassword(identifier: String, rawPassword: String): Result<AuthSession>
 
-    /** 회원가입 시 사용한 SNS 소셜 인증(Google, Facebook, 카카오톡)으로 즉시 로그인 (미가입 시 간편 가입 처리 가능) */
+    /** Sign in directly with social auth (Google, Facebook, KakaoTalk) used during registration */
     suspend fun signInWithSocialProfile(
         profile: SocialSignUpProfile,
         autoCreateIfNotFound: Boolean = true,
     ): Result<AuthSession>
 
-    /** wallora://oauth/{provider}?code=... 딥링크 OAuth 2.0 Authorization Code 교환 및 세션 활성화 */
+    /** wallora://oauth/{provider}?code=... deep link OAuth 2.0 Authorization Code exchange and session activation */
     suspend fun handleOAuthCallbackUri(uri: Uri): Result<AuthSession>
 
     suspend fun signOut()
@@ -124,7 +125,7 @@ class AuthRepositoryImpl @Inject constructor(
         }
         val purpose = if (owner.isNotBlank()) "link" else if (signup) "signup" else "login"
         val state = challenges.issue(path, purpose, owner)
-        return Uri.parse(url).buildUpon()
+        return url.toUri().buildUpon()
             .appendQueryParameter("client_id", client)
             .appendQueryParameter("redirect_uri", "${oAuthClientConfig.bridge}/callback/$path")
             .appendQueryParameter("response_type", "code")
@@ -152,15 +153,15 @@ class AuthRepositoryImpl @Inject constructor(
     }
 
     override suspend fun registerAccount(request: SignUpRequest): Result<AuthSession> = attempt {
-        val social = requireNotNull(pending.value) { "먼저 SNS 인증을 완료하세요." }
+        val social = requireNotNull(pending.value) { "Please complete social authentication first." }
         require(social == request.verifiedSocialProfile && System.currentTimeMillis() <= verifiedUntil) {
-            "SNS 인증을 다시 진행하세요."
+            "Please proceed with social authentication again."
         }
         val id = request.loginId.trim().lowercase()
-        require(id.matches(Regex("[a-z0-9._-]{3,48}"))) { "ID는 영문·숫자와 . _ - 기호로 3~48자입니다." }
-        require(request.rawPassword.isNotBlank() && request.rawPassword.length >= 6) { "비밀번호를 6자 이상 입력하세요." }
-        require(userAccountDao.findByLoginIdOrEmail(id) == null) { "이미 사용 중인 ID입니다." }
-        require(userAccountDao.findBySocialIdentity(social.provider.name, social.providerUserId) == null) { "이미 가입된 소셜 계정입니다." }
+        require(id.matches(Regex("[a-z0-9._-]{3,48}"))) { "ID must be 3–48 characters using letters, numbers, and . _ - symbols." }
+        require(request.rawPassword.isNotBlank() && request.rawPassword.length >= 6) { "Password must be at least 6 characters." }
+        require(userAccountDao.findByLoginIdOrEmail(id) == null) { "This ID is already in use." }
+        require(userAccountDao.findBySocialIdentity(social.provider.name, social.providerUserId) == null) { "This social account is already registered." }
         val hashed = PasswordHasher.hashPassword(request.rawPassword)
         val user = newAccount(social, id).copy(
             displayName = request.displayName.trim().ifBlank { social.displayName },
@@ -171,7 +172,7 @@ class AuthRepositoryImpl @Inject constructor(
     }
 
     override suspend fun signInWithIdPassword(identifier: String, rawPassword: String): Result<AuthSession> = attempt {
-        val error = "ID 또는 비밀번호가 일치하지 않습니다."
+        val error = "ID or password does not match."
         require(identifier.isNotBlank() && rawPassword.isNotBlank()) { error }
         val user = requireNotNull(userAccountDao.findByLoginIdOrEmail(identifier.trim().lowercase())) { error }
         val hash = requireNotNull(user.passwordHash) { error }
@@ -192,7 +193,7 @@ class AuthRepositoryImpl @Inject constructor(
         require(p.providerUserId.isNotBlank())
         val existing = userAccountDao.findBySocialIdentity(p.provider.name, p.providerUserId)
         if (signup) {
-            require(existing == null) { "이미 가입된 계정입니다. 로그인 탭을 이용하세요." }
+            require(existing == null) { "Account already registered. Please use the Sign In tab." }
             verifiedUntil = System.currentTimeMillis() + 600_000
             pending.value = p.copy(oauthToken = null)
             return AuthSession()
@@ -211,7 +212,7 @@ class AuthRepositoryImpl @Inject constructor(
             }
             return activate(userToActivate, p.provider)
         }
-        require(mayCreate) { "연결된 계정이 없습니다." }
+        require(mayCreate) { "No linked account found." }
         val base = p.email.substringBefore('@').lowercase().replace(Regex("[^a-z0-9._-]"), "")
             .take(30).ifBlank { p.provider.name.lowercase() }
         var id = base
@@ -231,7 +232,7 @@ class AuthRepositoryImpl @Inject constructor(
     }
 
     private fun local(p: SocialSignUpProfile): SocialSignUpProfile {
-        check(demo && p.provider.isSocialProvider && p.oauthToken == null) { "데모 인증을 사용할 수 없습니다." }
+        check(demo && p.provider.isSocialProvider && p.oauthToken == null) { "Demo authentication is not available." }
         val key = p.email.trim().lowercase()
         require(key.isNotBlank())
         return p.copy(providerUserId = "demo:$key", email = key)
@@ -262,12 +263,12 @@ class AuthRepositoryImpl @Inject constructor(
             "/kakao" -> "kakao"
             "/facebook" -> "facebook"
             "/unsplash" -> "unsplash"
-            else -> error("지원하지 않는 인증 경로입니다.")
+            else -> error("Unsupported authentication route.")
         }
         val current = authSession.first()
         val state = uri.getQueryParameters("state").single()
         val (purpose, verifier) = challenges.take(route, state, current.accountId)
-        require(uri.getQueryParameter("error") == null) { "인증이 취소되었습니다." }
+        require(uri.getQueryParameter("error") == null) { "Authentication was canceled." }
         val code = uri.getQueryParameters("code").single()
         require(code.isNotBlank() && oAuthClientConfig.bridge.isNotBlank())
         val identity = exchange(route, code, state, verifier)

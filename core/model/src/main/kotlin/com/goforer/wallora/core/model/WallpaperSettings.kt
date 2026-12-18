@@ -2,27 +2,27 @@ package com.goforer.wallora.core.model
 
 enum class WallpaperQuality(val title: String, val subtitle: String) {
     DEVICE_PORTRAIT_FIT(
-        title = "휴대폰 화면 맞춤 (추천)",
-        subtitle = "현재 기기 해상도에 맞춰 여백 없이 선명하게 크롭"
+        title = "Fit Phone Screen (Recommended)",
+        subtitle = "Crisply cropped to current device resolution without margins"
     ),
     ORIGINAL_UHD(
-        title = "원본 비율 · 최대 해상도",
-        subtitle = "원본 크기로 저장합니다. 4K 지원은 이미지별로 다릅니다."
+        title = "Original Aspect Ratio · Max Resolution",
+        subtitle = "Saves in original size. 4K support varies by image."
     )
 }
 
 enum class WallpaperTarget(val label: String) {
-    HOME_SCREEN("홈 화면"),
-    LOCK_SCREEN("잠금 화면"),
-    BOTH("홈 + 잠금 화면 모두")
+    HOME_SCREEN("Home Screen"),
+    LOCK_SCREEN("Lock Screen"),
+    BOTH("Home + Lock Screen")
 }
 
 enum class AutoWallpaperInterval(val hours: Long, val label: String) {
-    OFF(0L, "사용 안 함"),
-    HOURS_1(1L, "1시간마다"),
-    HOURS_6(6L, "6시간마다"),
-    HOURS_12(12L, "12시간마다"),
-    HOURS_24(24L, "하루(24시간)마다");
+    OFF(0L, "Off"),
+    HOURS_1(1L, "Every hour"),
+    HOURS_6(6L, "Every 6 hours"),
+    HOURS_12(12L, "Every 12 hours"),
+    HOURS_24(24L, "Every 24 hours");
 
     companion object {
         fun fromHours(hours: Long): AutoWallpaperInterval =
@@ -32,19 +32,19 @@ enum class AutoWallpaperInterval(val hours: Long, val label: String) {
 
 enum class AutoWallpaperSource(val title: String, val description: String) {
     BOOKMARKS_FIRST(
-        title = "내 보관함(즐겨찾기) 우선",
-        description = "보관함에 저장된 배경화면을 순환 적용합니다 (비어있으면 인기 피드 사용)"
+        title = "My Archive (Bookmarks) First",
+        description = "Rotates through wallpapers saved in your archive (uses popular feed if empty)"
     ),
     POPULAR_FEED(
-        title = "인기 배경화면 피드",
-        description = "현재 피드의 배경화면 중 새로운 사진을 자동으로 적용합니다"
+        title = "Popular Wallpaper Feed",
+        description = "Automatically applies new photos from the popular feed"
     )
 }
 
 enum class ThemeMode(val label: String) {
-    SYSTEM("시스템 기본값"),
-    LIGHT("라이트 모드"),
-    DARK("다크 모드")
+    SYSTEM("System Default"),
+    LIGHT("Light Mode"),
+    DARK("Dark Mode")
 }
 
 data class UserSettings(
@@ -59,9 +59,9 @@ data class UserSettings(
 )
 
 enum class WallpaperActionType(val badgeLabel: String) {
-    DOWNLOAD("다운로드"),
-    MANUAL_APPLY("직접 적용"),
-    AUTO_WALLPAPER("자동 변경")
+    DOWNLOAD("Download"),
+    MANUAL_APPLY("Manual Apply"),
+    AUTO_WALLPAPER("Auto Update")
 }
 
 data class WallpaperHistoryLog(
@@ -71,6 +71,6 @@ data class WallpaperHistoryLog(
     val photographerName: String,
     val actionType: WallpaperActionType,
     val detailMessage: String,
-    val actorAccountLabel: String = "게스트",
+    val actorAccountLabel: String = "Guest",
     val createdAtMillis: Long,
 )

@@ -156,7 +156,7 @@ data class WallpaperHistoryEntity(
     val photographerName: String,
     val actionTypeName: String,
     val detailMessage: String,
-    val actorAccountLabel: String = "게스트",
+    val actorAccountLabel: String = "Guest",
     val createdAtMillis: Long,
 ) {
     fun toExternalModel(): WallpaperHistoryLog = WallpaperHistoryLog(

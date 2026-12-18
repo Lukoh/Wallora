@@ -20,10 +20,10 @@ class WallpaperNotificationHelper @Inject constructor(
     fun ensureChannelCreated() {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Wallora 배경화면 변경 알림",
+            "Wallora Wallpaper Updates",
             NotificationManager.IMPORTANCE_DEFAULT,
         ).apply {
-            description = "자동 배경화면 주기 변경 및 다운로드 상태 알림을 제공합니다."
+            description = "Provides notifications for automatic wallpaper updates and download status."
         }
         val manager = context.getSystemService(NotificationManager::class.java)
         manager?.createNotificationChannel(channel)
@@ -44,8 +44,8 @@ class WallpaperNotificationHelper @Inject constructor(
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_menu_gallery)
-            .setContentTitle("Wallora 자동 배경화면 변경 완료")
-            .setContentText("${photographerName} 작가의 사진이 ${targetLabel}에 적용되었습니다.")
+            .setContentTitle("Wallora Auto Wallpaper Updated")
+            .setContentText("Photo by ${photographerName} was applied to ${targetLabel}.")
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
             .build()

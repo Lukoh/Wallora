@@ -42,7 +42,7 @@ import javax.inject.Named
 import javax.inject.Singleton
 
 class AuthenticationRequiredException(
-    message: String = "로그인 후 사진을 다운로드하고 휴대폰 배경화면을 변경할 수 있습니다.",
+    message: String = "Please sign in to download photos and set phone wallpapers.",
 ) : IllegalStateException(message)
 
 interface WallpaperRepository {
@@ -99,7 +99,7 @@ class WallpaperRepositoryImpl @Inject constructor(
     private suspend fun url(photo: Photo, quality: WallpaperQuality, w: Int, h: Int): String {
         WallpaperRules.fit(w, h)
         if (isLocal(photo)) return photo.urls.raw
-        require(hasApiKey) { "이 콘텐츠 공급원이 비활성화되어 있습니다." }
+        require(hasApiKey) { "This content provider is disabled." }
         val base = photo.urls.raw.toHttpUrl()
         require(base.isHttps && base.host in setOf("images.unsplash.com", "plus.unsplash.com"))
         val track = photo.downloadLocation.toHttpUrl()
@@ -121,8 +121,8 @@ class WallpaperRepositoryImpl @Inject constructor(
     private fun <T> read(photo: Photo, url: String, action: (InputStream) -> T): T {
         if (isLocal(photo)) return context.assets.open(url.removePrefix("file:///android_asset/")).use(action)
         return okHttpClient.newCall(Request.Builder().url(url).build()).execute().use { response ->
-            val body = response.body ?: throw IOException("사진 데이터가 없습니다.")
-            if (!response.isSuccessful || body.contentType()?.type != "image") throw IOException("사진을 받을 수 없습니다.")
+            val body = response.body ?: throw IOException("No photo data available.")
+            if (!response.isSuccessful || body.contentType()?.type != "image") throw IOException("Failed to receive photo.")
             body.byteStream().use(action)
         }
     }
@@ -132,7 +132,7 @@ class WallpaperRepositoryImpl @Inject constructor(
             if (isLocal(photo)) inSampleSize = WallpaperRules.sample(photo.width, photo.height, w, h)
         }
         val src = read(photo, url) {
-            BitmapFactory.decodeStream(it, null, options) ?: throw IOException("이미지를 열 수 없습니다.")
+            BitmapFactory.decodeStream(it, null, options) ?: throw IOException("Unable to open image.")
         }
         if (src.width == w && src.height == h) return src
         try {
@@ -160,7 +160,7 @@ class WallpaperRepositoryImpl @Inject constructor(
             save(session, photo, quality, link, screenWidthPx, screenHeightPx)
             return@perform 0L
         }
-        val manager = context.getSystemService<DownloadManager>() ?: error("시스템 다운로드를 사용할 수 없습니다.")
+        val manager = context.getSystemService<DownloadManager>() ?: error("System download manager unavailable.")
         val request = DownloadManager.Request(Uri.parse(link))
             .setTitle("Wallora · ${photo.user.name}")
             .setDescription("Pictures/Wallora")
@@ -190,7 +190,7 @@ class WallpaperRepositoryImpl @Inject constructor(
             put(MediaStore.Images.Media.IS_PENDING, 1)
         }
         val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
-            ?: throw IOException("저장 공간을 확인하세요.")
+            ?: throw IOException("Please check storage space.")
         try {
             requireNotNull(resolver.openOutputStream(uri)).use { out ->
                 if (isLocal(photo) && quality == WallpaperQuality.DEVICE_PORTRAIT_FIT) {
@@ -207,7 +207,7 @@ class WallpaperRepositoryImpl @Inject constructor(
             resolver.delete(uri, null, null)
             throw e
         }
-        historyRepository.recordEvent(photo, WallpaperActionType.DOWNLOAD, "${quality.title} · Pictures/Wallora에 저장",
+        historyRepository.recordEvent(photo, WallpaperActionType.DOWNLOAD, "${quality.title} · Saved to Pictures/Wallora",
             "@${session.loginId}", session.accountId)
         return uri
     }
@@ -218,7 +218,7 @@ class WallpaperRepositoryImpl @Inject constructor(
     ): Result<Unit> = perform { session ->
         if (actionType == WallpaperActionType.AUTO_WALLPAPER) require(session.workIdentity == expectedIdentity)
         val manager = WallpaperManager.getInstance(context)
-        check(manager.isWallpaperSupported && manager.isSetWallpaperAllowed) { "이 기기에서는 배경화면을 변경할 수 없습니다." }
+        check(manager.isWallpaperSupported && manager.isSetWallpaperAllowed) { "Changing wallpaper is not supported on this device." }
         val flags = when (target) {
             WallpaperTarget.HOME_SCREEN -> WallpaperManager.FLAG_SYSTEM
             WallpaperTarget.LOCK_SCREEN -> WallpaperManager.FLAG_LOCK
@@ -228,8 +228,8 @@ class WallpaperRepositoryImpl @Inject constructor(
         val bitmap = fitted(photo, link, screenWidthPx, screenHeightPx)
         try {
             validate(session)
-            check(manager.setBitmap(bitmap, null, true, flags) > 0) { "시스템이 배경화면 변경을 승인하지 않았습니다." }
+            check(manager.setBitmap(bitmap, null, true, flags) > 0) { "System failed to approve wallpaper change." }
         } finally { bitmap.recycle() }
-        historyRepository.recordEvent(photo, actionType, "${target.label} 적용 완료", "@${session.loginId}", session.accountId)
+        historyRepository.recordEvent(photo, actionType, "Applied to ${target.label}", "@${session.loginId}", session.accountId)
     }
 }

@@ -18,8 +18,8 @@ fun EntryProviderScope<NavKey>.popularPhotosEntry(
         metadata = ListDetailSceneStrategy.listPane(
             detailPlaceholder = {
                 WalloraDetailPlaceholder(
-                    title = "인기 피드에서 배경화면을 선택하세요",
-                    description = "추천 순서 및 인기 순위 목록에서 마음에 드는 사진을 탭하면, 오른쪽 패널에서 화질별 저장 및 휴대폰 배경화면 즉시 적용을 진행할 수 있습니다.",
+                    title = "Select a wallpaper from the popular feed",
+                    description = "Tap any photo from recommended or popular rankings to download by quality and set as phone wallpaper in the right panel.",
                 )
             },
         ),

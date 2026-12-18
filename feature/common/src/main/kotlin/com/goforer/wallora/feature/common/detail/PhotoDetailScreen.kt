@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -68,7 +67,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
@@ -77,6 +75,7 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.goforer.wallora.core.model.WallpaperQuality
 import com.goforer.wallora.core.model.WallpaperTarget
+import com.goforer.wallora.core.ui.theme.WalloraDesignSystem
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -99,8 +98,8 @@ fun PhotoDetailRouteScreen(
     val cropLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
     ) { result ->
-        val msg = if (result.resultCode == android.app.Activity.RESULT_OK) "시스템 편집을 마쳤습니다."
-            else "편집이 취소되었거나 적용 여부를 확인할 수 없습니다."
+        val msg = if (result.resultCode == android.app.Activity.RESULT_OK) "System editing completed."
+            else "Editing was canceled or application could not be verified."
         android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_SHORT).show()
     }
 
@@ -123,8 +122,8 @@ fun PhotoDetailRouteScreen(
                             putExtra("mimeType", "image/jpeg")
                             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         }
-                        runCatching { cropLauncher.launch(Intent.createChooser(fallback, "배경화면으로 설정")) }
-                            .onFailure { snackbarHostState.showSnackbar("이 기기에 지원되는 편집기가 없습니다.") }
+                        runCatching { cropLauncher.launch(Intent.createChooser(fallback, "Set as wallpaper")) }
+                            .onFailure { snackbarHostState.showSnackbar("No supported editor found on this device.") }
                     }
                 }
             }
@@ -157,43 +156,43 @@ fun PhotoDetailRouteScreen(
                     modifier = Modifier.fillMaxSize(),
                 )
 
-                if (failed.value) Text("원본을 열 수 없습니다. 연결 상태를 확인하세요.", color = Color.White, modifier = Modifier.align(Alignment.Center))
-                // 상단 컨트롤 바
+                if (failed.value) Text("Unable to open original image. Please check your connection.", color = Color.White, modifier = Modifier.align(Alignment.Center))
+                // Top control bar
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .statusBarsPadding()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                        .padding(horizontal = WalloraDesignSystem.spacing.large, vertical = WalloraDesignSystem.spacing.medium),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Surface(
-                        color = Color.Black.copy(alpha = 0.55f),
-                        shape = CircleShape,
+                        color = WalloraDesignSystem.colors.overlayBackground,
+                        shape = WalloraDesignSystem.shapes.pill,
                     ) {
                         IconButton(onClick = onBackClick) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "뒤로가기",
+                                contentDescription = "Back",
                                 tint = Color.White,
                             )
                         }
                     }
 
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.medium),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Surface(
-                            color = Color.Black.copy(alpha = 0.55f),
-                            shape = RoundedCornerShape(24.dp),
+                            color = WalloraDesignSystem.colors.overlayBackground,
+                            shape = WalloraDesignSystem.shapes.heroCard,
                         ) {
                             Row(
                                 modifier = Modifier
                                     .clickable(onClick = viewModel::onToggleLockScreenPreview)
-                                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                                    .padding(horizontal = WalloraDesignSystem.spacing.semiLarge, vertical = WalloraDesignSystem.spacing.small),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                horizontalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.compact),
                             ) {
                                 Icon(
                                     imageVector = if (uiState.isLockScreenPreviewMode) {
@@ -203,10 +202,10 @@ fun PhotoDetailRouteScreen(
                                     },
                                     contentDescription = null,
                                     tint = Color.White,
-                                    modifier = Modifier.size(18.dp),
+                                    modifier = Modifier.size(WalloraDesignSystem.spacing.iconMedium),
                                 )
                                 Text(
-                                    text = if (uiState.isLockScreenPreviewMode) "미리보기 종료" else "잠금화면",
+                                    text = if (uiState.isLockScreenPreviewMode) "Exit Preview" else "Lock Screen",
                                     color = Color.White,
                                     style = MaterialTheme.typography.labelLarge,
                                 )
@@ -214,21 +213,21 @@ fun PhotoDetailRouteScreen(
                         }
 
                         Surface(
-                            color = Color.Black.copy(alpha = 0.55f),
-                            shape = CircleShape,
+                            color = WalloraDesignSystem.colors.overlayBackground,
+                            shape = WalloraDesignSystem.shapes.pill,
                         ) {
                             IconButton(onClick = { onOpenPhotoInfoClick(photo.id) }) {
                                 Icon(
                                     imageVector = Icons.Outlined.Info,
-                                    contentDescription = "배경화면 상세 스펙",
+                                    contentDescription = "Wallpaper specifications",
                                     tint = Color.White,
                                 )
                             }
                         }
 
                         Surface(
-                            color = Color.Black.copy(alpha = 0.55f),
-                            shape = CircleShape,
+                            color = WalloraDesignSystem.colors.overlayBackground,
+                            shape = WalloraDesignSystem.shapes.pill,
                         ) {
                             IconButton(onClick = viewModel::onToggleBookmark) {
                                 Icon(
@@ -237,8 +236,8 @@ fun PhotoDetailRouteScreen(
                                     } else {
                                         Icons.Default.BookmarkBorder
                                     },
-                                    contentDescription = "보관함 저장",
-                                    tint = if (uiState.isBookmarked) Color(0xFFFFD166) else Color.White,
+                                    contentDescription = "Save to archive",
+                                    tint = if (uiState.isBookmarked) WalloraDesignSystem.colors.goldBookmark else Color.White,
                                 )
                             }
                         }
@@ -252,12 +251,12 @@ fun PhotoDetailRouteScreen(
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .statusBarsPadding()
-                        .padding(top = 84.dp),
+                        .padding(top = WalloraDesignSystem.spacing.previewOverlayTopPadding),
                 ) {
                     LockScreenClockPreviewOverlay()
                 }
 
-                // 하단 메타데이터 + 계정 인증 상태 배지 + 화질 선택 + 다운로드 & 배경화면 적용 패널
+                // Bottom metadata + auth status badge + quality selection + download & wallpaper application panel
                 AnimatedVisibility(
                     visible = !uiState.isLockScreenPreviewMode,
                     enter = fadeIn(),
@@ -271,23 +270,23 @@ fun PhotoDetailRouteScreen(
                                 Brush.verticalGradient(
                                     colors = listOf(
                                         Color.Transparent,
-                                        Color.Black.copy(alpha = 0.85f),
+                                        WalloraDesignSystem.colors.scrimDark,
                                         Color.Black.copy(alpha = 0.96f),
                                     )
                                 )
                             )
                             .navigationBarsPadding()
-                            .padding(horizontal = 20.dp, vertical = 20.dp),
-                        verticalArrangement = Arrangement.spacedBy(11.dp),
+                            .padding(horizontal = WalloraDesignSystem.spacing.extraLarge, vertical = WalloraDesignSystem.spacing.extraLarge),
+                        verticalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.dialogSpacing),
                     ) {
-                        // 현재 인증 상태 배지
+                        // Current authentication status badge
                         Surface(
                             color = if (uiState.authSession.isAuthenticated) {
                                 Color(0xFF1B4332).copy(alpha = 0.9f)
                             } else {
                                 Color.White.copy(alpha = 0.16f)
                             },
-                            shape = RoundedCornerShape(10.dp),
+                            shape = WalloraDesignSystem.shapes.chip,
                             modifier = Modifier.clickable {
                                 if (!uiState.authSession.isAuthenticated) {
                                     onNavigateToAuth("SIGN_IN")
@@ -295,9 +294,9 @@ fun PhotoDetailRouteScreen(
                             },
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                modifier = Modifier.padding(horizontal = WalloraDesignSystem.spacing.small, vertical = WalloraDesignSystem.spacing.compactSmall),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                horizontalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.compact),
                             ) {
                                 Icon(
                                     imageVector = if (uiState.authSession.isAuthenticated) {
@@ -309,15 +308,15 @@ fun PhotoDetailRouteScreen(
                                     tint = if (uiState.authSession.isAuthenticated) {
                                         Color(0xFF74C69D)
                                     } else {
-                                        Color(0xFFFFD166)
+                                        WalloraDesignSystem.colors.goldBookmark
                                     },
-                                    modifier = Modifier.size(15.dp),
+                                    modifier = Modifier.size(WalloraDesignSystem.spacing.iconExtraSmall),
                                 )
                                 Text(
                                     text = if (uiState.authSession.isAuthenticated) {
-                                        "인증됨: ${uiState.authSession.userSummaryLabel}"
+                                        "Authenticated: ${uiState.authSession.userSummaryLabel}"
                                     } else {
-                                        "다운로드·배경화면 변경을 위해 로그인 필요 (탭하여 로그인)"
+                                        "Sign in required to download or set wallpaper (Tap to sign in)"
                                     },
                                     style = MaterialTheme.typography.labelSmall,
                                     color = Color.White,
@@ -327,7 +326,7 @@ fun PhotoDetailRouteScreen(
 
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.medium),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable(enabled = photo.user.id != "studio") {
@@ -337,9 +336,9 @@ fun PhotoDetailRouteScreen(
                                 }
                         ) {
                             Surface(
-                                shape = CircleShape,
+                                shape = WalloraDesignSystem.shapes.pill,
                                 color = MaterialTheme.colorScheme.primaryContainer,
-                                modifier = Modifier.size(38.dp)
+                                modifier = Modifier.size(WalloraDesignSystem.spacing.avatarMedium)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Text(
@@ -367,8 +366,8 @@ fun PhotoDetailRouteScreen(
 
                         Text(
                             text = buildString {
-                                append("원본 ${photo.resolutionLabel}")
-                                append(" • 내 기기 ${screenWidthPx}×${screenHeightPx}")
+                                append("Original ${photo.resolutionLabel}")
+                                append(" • My Device ${screenWidthPx}×${screenHeightPx}")
                                 photo.locationName?.let { append(" • $it") }
                                 photo.cameraInfo?.let { append(" • $it") }
                             },
@@ -377,8 +376,8 @@ fun PhotoDetailRouteScreen(
                         )
 
                         FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.small),
+                            verticalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.compact),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             WallpaperQuality.entries.forEach { quality ->
@@ -397,7 +396,7 @@ fun PhotoDetailRouteScreen(
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.medium),
                         ) {
                             Button(
                                 onClick = {
@@ -406,23 +405,23 @@ fun PhotoDetailRouteScreen(
                                 enabled = !uiState.isActionInProgress,
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(52.dp),
-                                shape = RoundedCornerShape(14.dp),
+                                    .height(WalloraDesignSystem.spacing.buttonHeightLarge),
+                                shape = WalloraDesignSystem.shapes.button,
                             ) {
                                 Icon(Icons.Default.Download, contentDescription = null)
-                                Spacer(Modifier.size(8.dp))
-                                Text("배경화면 다운로드", fontWeight = FontWeight.SemiBold)
+                                Spacer(Modifier.size(WalloraDesignSystem.spacing.small))
+                                Text("Download Wallpaper", fontWeight = FontWeight.SemiBold)
                             }
 
                             FilledTonalButton(
                                 onClick = { showWallpaperSheet = true },
                                 enabled = !uiState.isActionInProgress,
-                                modifier = Modifier.height(52.dp),
-                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier.height(WalloraDesignSystem.spacing.buttonHeightLarge),
+                                shape = WalloraDesignSystem.shapes.button,
                             ) {
-                                Icon(Icons.Default.Wallpaper, contentDescription = "배경화면 설정")
-                                Spacer(Modifier.size(6.dp))
-                                Text("바로 적용")
+                                Icon(Icons.Default.Wallpaper, contentDescription = "Set Wallpaper")
+                                Spacer(Modifier.size(WalloraDesignSystem.spacing.compact))
+                                Text("Apply Now")
                             }
                         }
                     }
@@ -442,40 +441,40 @@ fun PhotoDetailRouteScreen(
                 Column(
                     modifier = Modifier
                         .align(Alignment.Center)
-                        .padding(24.dp),
+                        .padding(WalloraDesignSystem.spacing.huge),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.medium),
                 ) {
                     Text(
-                        text = uiState.errorMessage ?: "오류가 발생했습니다.",
+                        text = uiState.errorMessage ?: "An error occurred.",
                         color = Color.White,
                     )
                     Button(onClick = viewModel::loadPhotoDetail) {
-                        Text("다시 시도")
+                        Text("Retry")
                     }
                 }
             }
 
             if (uiState.isActionInProgress) {
                 Surface(
-                    color = Color.Black.copy(alpha = 0.65f),
-                    shape = RoundedCornerShape(16.dp),
+                    color = WalloraDesignSystem.colors.overlayBackground,
+                    shape = WalloraDesignSystem.shapes.card,
                     modifier = Modifier.align(Alignment.Center),
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+                        modifier = Modifier.padding(horizontal = WalloraDesignSystem.spacing.extraLarge, vertical = WalloraDesignSystem.spacing.large),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.medium),
                     ) {
-                        CircularProgressIndicator(modifier = Modifier.size(24.dp), color = Color.White)
-                        Text("Wallora 배경화면 처리 중...", color = Color.White)
+                        CircularProgressIndicator(modifier = Modifier.size(WalloraDesignSystem.spacing.huge), color = Color.White)
+                        Text("Processing Wallora wallpaper...", color = Color.White)
                     }
                 }
             }
         }
     }
 
-    // 배경화면 적용 위치 선택 시트
+    // Wallpaper application target selection sheet
     if (showWallpaperSheet) {
         ModalBottomSheet(
             onDismissRequest = { showWallpaperSheet = false },
@@ -484,18 +483,18 @@ fun PhotoDetailRouteScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
-                    .padding(bottom = 16.dp),
+                    .padding(bottom = WalloraDesignSystem.spacing.large),
             ) {
                 Text(
-                    text = "휴대폰 배경화면으로 설정",
+                    text = "Set as Phone Wallpaper",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+                    modifier = Modifier.padding(horizontal = WalloraDesignSystem.spacing.extraLarge, vertical = WalloraDesignSystem.spacing.medium),
                 )
 
                 ListItem(
-                    headlineContent = { Text("다운로드 후 시스템 배경화면 편집기로 열기") },
-                    supportingContent = { Text("원하는 영역을 직접 드래그·확대하여 크롭할 수 있습니다.") },
+                    headlineContent = { Text("Download and open in system wallpaper editor") },
+                    supportingContent = { Text("Directly drag and zoom to crop the desired area.") },
                     leadingContent = { Icon(Icons.Default.CropFree, contentDescription = null) },
                     modifier = Modifier.clickable {
                         showWallpaperSheet = false
@@ -503,11 +502,11 @@ fun PhotoDetailRouteScreen(
                     },
                 )
 
-                HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                HorizontalDivider(modifier = Modifier.padding(vertical = WalloraDesignSystem.spacing.extraSmall))
 
                 WallpaperTarget.entries.forEach { target ->
                     ListItem(
-                        headlineContent = { Text("${target.label}에 즉시 적용") },
+                        headlineContent = { Text("Apply directly to ${target.label}") },
                         leadingContent = { Icon(Icons.Default.Smartphone, contentDescription = null) },
                         modifier = Modifier.clickable {
                             showWallpaperSheet = false
@@ -519,7 +518,7 @@ fun PhotoDetailRouteScreen(
         }
     }
 
-    // 미로그인 시 로그인/SNS 회원가입 요청 바텀시트 (인증 직후 선택한 다운로드/배경화면 변경 자동 재개)
+    // Bottom sheet prompting for sign in / social sign up when unauthenticated
     if (uiState.showAuthRequiredSheet) {
         ModalBottomSheet(
             onDismissRequest = viewModel::onDismissAuthRequiredSheet,
@@ -528,28 +527,28 @@ fun PhotoDetailRouteScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
-                    .padding(horizontal = 24.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                    .padding(horizontal = WalloraDesignSystem.spacing.huge, vertical = WalloraDesignSystem.spacing.large),
+                verticalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.medium),
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.medium),
                 ) {
                     Icon(
                         imageVector = Icons.Default.LockPerson,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(28.dp),
+                        modifier = Modifier.size(WalloraDesignSystem.spacing.extraHuge),
                     )
                     Text(
-                        text = "계정 인증 후 이용 가능합니다",
+                        text = "Account Authentication Required",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                     )
                 }
 
                 Text(
-                    text = "회원가입한 ID/Password 또는 가입 시 사용한 SNS 소셜 인증(Google, Facebook, 카카오톡, Unsplash OAuth)으로 로그인하면 방금 요청하신 배경화면 다운로드·휴대폰 적용이 즉시 자동으로 실행됩니다.",
+                    text = "Sign in with your registered ID/Password or social authentication (Google, Facebook, KakaoTalk, Unsplash OAuth) to automatically resume your wallpaper request.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -561,10 +560,10 @@ fun PhotoDetailRouteScreen(
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(50.dp),
-                    shape = RoundedCornerShape(14.dp),
+                        .height(WalloraDesignSystem.spacing.buttonHeight),
+                    shape = WalloraDesignSystem.shapes.button,
                 ) {
-                    Text("ID/비밀번호 또는 소셜 계정으로 로그인", fontWeight = FontWeight.Bold)
+                    Text("Sign In with ID/Password or Social Account", fontWeight = FontWeight.Bold)
                 }
 
                 OutlinedButton(
@@ -574,13 +573,13 @@ fun PhotoDetailRouteScreen(
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(50.dp),
-                    shape = RoundedCornerShape(14.dp),
+                        .height(WalloraDesignSystem.spacing.buttonHeight),
+                    shape = WalloraDesignSystem.shapes.button,
                 ) {
-                    Text("구글 · Facebook · 카카오톡 인증으로 회원가입")
+                    Text("Sign Up with Google · Facebook · KakaoTalk")
                 }
 
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(WalloraDesignSystem.spacing.extraSmall))
             }
         }
     }
@@ -595,7 +594,7 @@ private fun LockScreenClockPreviewOverlay() {
         }
     }
     val timeText = now.format(DateTimeFormatter.ofPattern("HH:mm"))
-    val dateText = now.format(DateTimeFormatter.ofPattern("M월 d일 EEEE", Locale.KOREAN))
+    val dateText = now.format(DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.ENGLISH))
 
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(

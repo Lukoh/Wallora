@@ -7,9 +7,9 @@ import com.goforer.wallora.core.model.PhotoUser
 /** Offline illustrations distributed with this application. */
 object DemoWallpaperCatalog {
     private val tags = listOf(
-        "Minimal Wallpaper 산 노을 미니멀", "Aurora Sky 오로라 하늘",
-        "Night City 도시 야경", "Ocean Wave 바다 파도",
-        "Nature Forest 자연 숲", "Abstract Neon 추상 네온"
+        "Minimal Wallpaper Mountain Sunset Minimal", "Aurora Sky Aurora",
+        "Night City Nightscape", "Ocean Wave Ocean",
+        "Nature Forest Forest", "Abstract Neon Abstract"
     )
     val allPhotos = List(24) { i ->
         val wide = i >= 18
@@ -17,7 +17,7 @@ object DemoWallpaperCatalog {
         val small = "file:///android_asset/studio/small-$i.jpg"
         Photo(
             id = "wallora-studio-$i", width = if (wide) 3840 else 2160, height = if (wide) 2160 else 3840,
-            colorHex = "#17304A", description = "${tags[i%6]} · Studio ${i+1} · Wallpaper 배경화면",
+            colorHex = "#17304A", description = "${tags[i%6]} · Studio ${i+1} · Wallpaper",
             likes = 0, urls = PhotoUrls(full,full,full,small,small),
             user = PhotoUser("studio","studio","Wallora Studio",null), downloadLocation = ""
         )

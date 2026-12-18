@@ -47,7 +47,7 @@ object GoogleCredentialHelper {
                 oauthToken = googleCred.idToken,
             )
         } else {
-            throw IllegalStateException("지원되지 않는 Google 인증 응답 형식입니다.")
+            throw IllegalStateException("Unsupported Google authentication response format.")
         }
     }
 }

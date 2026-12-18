@@ -25,7 +25,7 @@ class OAuthChallenges @Inject constructor(@ApplicationContext context: Context) 
         require(WallpaperRules.validCallback(
             prefs.getString("state", null).orEmpty(), state,
             prefs.getString("route", null).orEmpty(), route, System.currentTimeMillis() - prefs.getLong("at", 0)
-        ) && prefs.getString("owner", null) == owner) { "인증 요청이 만료되었거나 일치하지 않습니다." }
+        ) && prefs.getString("owner", null) == owner) { "Authentication request expired or mismatched." }
         val result = Request(state.substringBefore('_'), prefs.getString("verifier", null).orEmpty())
         check(prefs.edit().clear().commit())
         return result

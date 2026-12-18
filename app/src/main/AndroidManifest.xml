@@ -16,7 +16,7 @@
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.NoActionBar">
 
-        <!-- HiltWorkerFactory 커스텀 초기화를 위해 기본 WorkManagerInitializer 비활성화 -->
+        <!-- Disable default WorkManagerInitializer for custom HiltWorkerFactory initialization -->
         <provider
             android:name="androidx.startup.InitializationProvider"
             android:authorities="${applicationId}.androidx-startup"
@@ -38,7 +38,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- Unsplash OAuth 2.0 및 Kakao / Facebook OAuth 콜백 딥링크 수신 -->
+            <!-- Unsplash OAuth 2.0 and Kakao / Facebook OAuth callback deep link handler -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

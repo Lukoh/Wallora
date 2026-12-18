@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
@@ -31,9 +30,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.goforer.wallora.core.model.AuthProvider
 import com.goforer.wallora.core.model.AuthSession
+import com.goforer.wallora.core.ui.theme.WalloraDesignSystem
 
 @Composable
 fun SocialProviderButton(
@@ -50,15 +49,15 @@ fun SocialProviderButton(
                 enabled = enabled,
                 modifier = modifier
                     .fillMaxWidth()
-                    .height(50.dp),
-                shape = RoundedCornerShape(14.dp),
+                    .height(WalloraDesignSystem.spacing.buttonHeight),
+                shape = WalloraDesignSystem.shapes.button,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFFEE500),
-                    contentColor = Color(0xFF191919),
+                    containerColor = WalloraDesignSystem.colors.kakaoContainer,
+                    contentColor = WalloraDesignSystem.colors.kakaoContent,
                 ),
             ) {
-                ProviderCircleSymbol(symbol = "K", bg = Color(0xFF191919), fg = Color(0xFFFEE500))
-                Spacer(Modifier.width(10.dp))
+                ProviderCircleSymbol(symbol = "K", bg = WalloraDesignSystem.colors.kakaoContent, fg = WalloraDesignSystem.colors.kakaoContainer)
+                Spacer(Modifier.width(WalloraDesignSystem.spacing.small))
                 Text(text = text, fontWeight = FontWeight.Bold)
             }
         }
@@ -68,15 +67,15 @@ fun SocialProviderButton(
                 enabled = enabled,
                 modifier = modifier
                     .fillMaxWidth()
-                    .height(50.dp),
-                shape = RoundedCornerShape(14.dp),
+                    .height(WalloraDesignSystem.spacing.buttonHeight),
+                shape = WalloraDesignSystem.shapes.button,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF1877F2),
+                    containerColor = WalloraDesignSystem.colors.facebookContainer,
                     contentColor = Color.White,
                 ),
             ) {
-                ProviderCircleSymbol(symbol = "f", bg = Color.White, fg = Color(0xFF1877F2))
-                Spacer(Modifier.width(10.dp))
+                ProviderCircleSymbol(symbol = "f", bg = Color.White, fg = WalloraDesignSystem.colors.facebookContainer)
+                Spacer(Modifier.width(WalloraDesignSystem.spacing.small))
                 Text(text = text, fontWeight = FontWeight.Bold)
             }
         }
@@ -86,16 +85,16 @@ fun SocialProviderButton(
                 enabled = enabled,
                 modifier = modifier
                     .fillMaxWidth()
-                    .height(50.dp),
-                shape = RoundedCornerShape(14.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    .height(WalloraDesignSystem.spacing.buttonHeight),
+                shape = WalloraDesignSystem.shapes.button,
+                border = BorderStroke(WalloraDesignSystem.spacing.borderThin, MaterialTheme.colorScheme.outlineVariant),
                 colors = ButtonDefaults.outlinedButtonColors(
                     containerColor = MaterialTheme.colorScheme.surface,
                     contentColor = MaterialTheme.colorScheme.onSurface,
                 ),
             ) {
-                ProviderCircleSymbol(symbol = "G", bg = Color(0xFF4285F4), fg = Color.White)
-                Spacer(Modifier.width(10.dp))
+                ProviderCircleSymbol(symbol = "G", bg = WalloraDesignSystem.colors.googleBlue, fg = Color.White)
+                Spacer(Modifier.width(WalloraDesignSystem.spacing.small))
                 Text(text = text, fontWeight = FontWeight.SemiBold)
             }
         }
@@ -105,15 +104,15 @@ fun SocialProviderButton(
                 enabled = enabled,
                 modifier = modifier
                     .fillMaxWidth()
-                    .height(50.dp),
-                shape = RoundedCornerShape(14.dp),
+                    .height(WalloraDesignSystem.spacing.buttonHeight),
+                shape = WalloraDesignSystem.shapes.button,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF16181D),
+                    containerColor = WalloraDesignSystem.colors.unsplashBlack,
                     contentColor = Color.White,
                 ),
             ) {
-                ProviderCircleSymbol(symbol = "U", bg = Color.White, fg = Color(0xFF16181D))
-                Spacer(Modifier.width(10.dp))
+                ProviderCircleSymbol(symbol = "U", bg = Color.White, fg = WalloraDesignSystem.colors.unsplashBlack)
+                Spacer(Modifier.width(WalloraDesignSystem.spacing.small))
                 Text(text = text, fontWeight = FontWeight.Bold)
             }
         }
@@ -123,8 +122,8 @@ fun SocialProviderButton(
                 enabled = enabled,
                 modifier = modifier
                     .fillMaxWidth()
-                    .height(50.dp),
-                shape = RoundedCornerShape(14.dp),
+                    .height(WalloraDesignSystem.spacing.buttonHeight),
+                shape = WalloraDesignSystem.shapes.button,
             ) {
                 Text(text = text, fontWeight = FontWeight.Bold)
             }
@@ -140,8 +139,8 @@ private fun ProviderCircleSymbol(
 ) {
     Box(
         modifier = Modifier
-            .size(24.dp)
-            .clip(CircleShape)
+            .size(WalloraDesignSystem.spacing.huge)
+            .clip(WalloraDesignSystem.shapes.pill)
             .background(bg),
         contentAlignment = Alignment.Center,
     ) {
@@ -161,20 +160,20 @@ fun TopBarAuthStatusChip(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = WalloraDesignSystem.shapes.card,
         color = if (authSession.isAuthenticated) {
             MaterialTheme.colorScheme.primaryContainer
         } else {
             MaterialTheme.colorScheme.surfaceVariant
         },
         modifier = modifier
-            .clip(RoundedCornerShape(20.dp))
+            .clip(WalloraDesignSystem.shapes.card)
             .clickable(onClick = onClick),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            modifier = Modifier.padding(horizontal = WalloraDesignSystem.spacing.gridSpacing, vertical = WalloraDesignSystem.spacing.compact),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
+            horizontalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.compactSmall),
         ) {
             Icon(
                 imageVector = if (authSession.isAuthenticated) {
@@ -188,13 +187,13 @@ fun TopBarAuthStatusChip(
                 } else {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 },
-                modifier = Modifier.size(16.dp),
+                modifier = Modifier.size(WalloraDesignSystem.spacing.large),
             )
             Text(
                 text = if (authSession.isAuthenticated) {
                     authSession.displayName.ifBlank { authSession.loginId }
                 } else {
-                    "로그인"
+                    "Sign In"
                 },
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,

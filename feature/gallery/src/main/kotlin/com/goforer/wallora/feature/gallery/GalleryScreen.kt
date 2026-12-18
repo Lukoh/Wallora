@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.History
@@ -44,7 +43,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
@@ -54,6 +52,7 @@ import androidx.paging.compose.itemKey
 import com.goforer.wallora.core.model.Photo
 import com.goforer.wallora.core.ui.component.PhotoStaggeredCard
 import com.goforer.wallora.core.ui.component.TopBarAuthStatusChip
+import com.goforer.wallora.core.ui.theme.WalloraDesignSystem
 
 @Composable
 fun GalleryRouteScreen(
@@ -112,7 +111,7 @@ internal fun GalleryScreen(
                 IconButton(onClick = onOpenNotificationsClick) {
                     Icon(
                         imageVector = Icons.Default.NotificationsNone,
-                        contentDescription = "활동 및 배경화면 변경 이력",
+                        contentDescription = "Activity & wallpaper history",
                     )
                 }
             }
@@ -121,7 +120,7 @@ internal fun GalleryScreen(
         DockedSearchBar(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 4.dp),
+                .padding(horizontal = WalloraDesignSystem.spacing.large, vertical = WalloraDesignSystem.spacing.extraSmall),
             inputField = {
                 Box(
                     modifier = Modifier.fillMaxWidth(),
@@ -136,26 +135,26 @@ internal fun GalleryScreen(
                         },
                         expanded = searchExpanded,
                         onExpandedChange = { searchExpanded = it },
-                        placeholder = { Text("Minimal Wallpaper 검색 (예: Aurora, City)") },
-                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = "검색") },
+                        placeholder = { Text("Search Minimal Wallpaper (e.g. Aurora, City)") },
+                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search") },
                         modifier = Modifier.fillMaxWidth(),
                     )
 
                     if (uiState.searchInput.isNotEmpty()) {
                         Surface(
                             color = MaterialTheme.colorScheme.surfaceVariant,
-                            shape = CircleShape,
+                            shape = WalloraDesignSystem.shapes.pill,
                             modifier = Modifier
-                                .padding(end = 14.dp)
-                                .size(22.dp)
+                                .padding(end = WalloraDesignSystem.spacing.semiLarge)
+                                .size(WalloraDesignSystem.spacing.avatarSmall)
                                 .clickable { onSearchInputChange("") },
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Default.Close,
-                                    contentDescription = "검색어 지우기",
+                                    contentDescription = "Clear search query",
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(13.dp),
+                                    modifier = Modifier.size(WalloraDesignSystem.spacing.iconSmall),
                                 )
                             }
                         }
@@ -167,10 +166,10 @@ internal fun GalleryScreen(
         ) {
             if (uiState.recentSearches.isEmpty()) {
                 Text(
-                    text = "최근 검색 기록이 없습니다.",
+                    text = "No recent search history.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(16.dp),
+                    modifier = Modifier.padding(WalloraDesignSystem.spacing.large),
                 )
             } else {
                 LazyColumn(modifier = Modifier.fillMaxWidth()) {
@@ -182,7 +181,7 @@ internal fun GalleryScreen(
                             },
                             trailingContent = {
                                 IconButton(onClick = { onDeleteHistory(recentQuery) }) {
-                                    Icon(Icons.Default.Close, contentDescription = "기록 삭제")
+                                    Icon(Icons.Default.Close, contentDescription = "Delete history")
                                 }
                             },
                             modifier = Modifier.clickable {
@@ -196,15 +195,15 @@ internal fun GalleryScreen(
         }
 
         LazyRow(
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(horizontal = WalloraDesignSystem.spacing.large, vertical = WalloraDesignSystem.spacing.compact),
+            horizontalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.small),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             item {
                 FilterChip(
                     selected = uiState.portraitOnly,
                     onClick = onTogglePortraitFilter,
-                    label = { Text("휴대폰 세로 비율만") },
+                    label = { Text("Portrait ratio only") },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Default.Smartphone,
@@ -230,32 +229,32 @@ internal fun GalleryScreen(
                     Column(
                         modifier = Modifier
                             .align(Alignment.Center)
-                            .padding(24.dp),
+                            .padding(WalloraDesignSystem.spacing.huge),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.medium),
                     ) {
                         Text(
-                            text = "검색 결과를 불러오지 못했습니다.\n${refreshState.error.localizedMessage ?: ""}",
+                            text = "Failed to load search results.\n${refreshState.error.localizedMessage ?: ""}",
                             style = MaterialTheme.typography.bodyMedium,
                         )
                         Button(onClick = { pagedPhotos.retry() }) {
-                            Text("다시 시도")
+                            Text("Retry")
                         }
                     }
                 }
                 is LoadState.NotLoading -> {
                     if (pagedPhotos.itemCount == 0) {
                         Text(
-                            text = "'${uiState.activeQuery}' 검색 결과가 없습니다.",
+                            text = "No results found for '${uiState.activeQuery}'.",
                             style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier.align(Alignment.Center),
                         )
                     } else {
                         LazyVerticalStaggeredGrid(
-                            columns = StaggeredGridCells.Adaptive(minSize = 160.dp),
-                            contentPadding = PaddingValues(12.dp),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalItemSpacing = 10.dp,
+                            columns = StaggeredGridCells.Adaptive(minSize = WalloraDesignSystem.spacing.gridMinSize),
+                            contentPadding = PaddingValues(WalloraDesignSystem.spacing.medium),
+                            horizontalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.gridSpacing),
+                            verticalItemSpacing = WalloraDesignSystem.spacing.gridSpacing,
                             modifier = Modifier.fillMaxSize(),
                         ) {
                             items(
@@ -274,7 +273,7 @@ internal fun GalleryScreen(
 
                             if (pagedPhotos.loadState.append is LoadState.Error) {
                                 item(span = StaggeredGridItemSpan.FullLine) {
-                                    androidx.compose.material3.TextButton(onClick = { pagedPhotos.retry() }) { Text("다음 페이지 다시 불러오기") }
+                                    androidx.compose.material3.TextButton(onClick = { pagedPhotos.retry() }) { Text("Retry loading next page") }
                                 }
                             }
                             if (pagedPhotos.loadState.append is LoadState.Loading) {
@@ -282,7 +281,7 @@ internal fun GalleryScreen(
                                     Box(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .padding(16.dp),
+                                            .padding(WalloraDesignSystem.spacing.large),
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         CircularProgressIndicator()

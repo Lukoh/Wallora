@@ -172,8 +172,8 @@ class Navigation3ComposeUiTest {
 
         // 2. Opens PhotoInfoDialogRoute via DialogSceneStrategy and closes back to detail
         composeTestRule.onNodeWithText("OPEN_SPEC_DIALOG").performClick()
-        composeTestRule.onNodeWithText("배경화면 상세 스펙").assertIsDisplayed()
-        composeTestRule.onNodeWithText("확인").performClick()
+        composeTestRule.onNodeWithText("Wallpaper Specifications").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Confirm").performClick()
         composeTestRule.onNodeWithText("DETAIL_${samplePhoto.id}").assertIsDisplayed()
 
         // 3. Switches to Popular tab and returns to Gallery tab with PhotoDetailRoute preserved

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -50,7 +49,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -66,6 +64,7 @@ import com.goforer.wallora.core.model.AuthSession
 import com.goforer.wallora.core.model.Photo
 import com.goforer.wallora.core.ui.component.PhotoStaggeredCard
 import com.goforer.wallora.core.ui.component.TopBarAuthStatusChip
+import com.goforer.wallora.core.ui.theme.WalloraDesignSystem
 
 @Composable
 fun PopularPhotosRouteScreen(
@@ -109,13 +108,13 @@ internal fun PopularPhotosScreen(
                 Column {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.compact),
                     ) {
                         Icon(
                             imageVector = Icons.Default.Whatshot,
                             contentDescription = null,
-                            tint = Color(0xFFFF6B00),
-                            modifier = Modifier.size(22.dp),
+                            tint = WalloraDesignSystem.colors.rankOrange,
+                            modifier = Modifier.size(WalloraDesignSystem.spacing.avatarSmall),
                         )
                         Text(
                             text = "Trending & Popular",
@@ -124,7 +123,7 @@ internal fun PopularPhotosScreen(
                         )
                     }
                     Text(
-                        text = if (popularPhotos.itemSnapshotList.items.firstOrNull()?.user?.id == "studio") "Wallora Studio · 실시간 인기" else "Instagram & Unsplash 실시간 랭킹",
+                        text = if (popularPhotos.itemSnapshotList.items.firstOrNull()?.user?.id == "studio") "Wallora Studio · Real-time Trending" else "Instagram & Unsplash Real-time Ranking",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -138,7 +137,7 @@ internal fun PopularPhotosScreen(
                 IconButton(onClick = onOpenNotificationsClick) {
                     Icon(
                         imageVector = Icons.Default.NotificationsNone,
-                        contentDescription = "변경 이력",
+                        contentDescription = "Update history",
                     )
                 }
             }
@@ -158,25 +157,25 @@ internal fun PopularPhotosScreen(
                     Column(
                         modifier = Modifier
                             .align(Alignment.Center)
-                            .padding(24.dp),
+                            .padding(WalloraDesignSystem.spacing.huge),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.medium),
                     ) {
                         Text(
-                            text = "인기 사진 목록을 불러올 수 없습니다.\n${error.localizedMessage ?: ""}",
+                            text = "Unable to load popular photos.\n${error.localizedMessage ?: ""}",
                             style = MaterialTheme.typography.bodyMedium,
                         )
                         Button(onClick = { popularPhotos.retry() }) {
-                            Text("다시 시도")
+                            Text("Retry")
                         }
                     }
                 }
                 else -> {
                     LazyVerticalStaggeredGrid(
-                        columns = StaggeredGridCells.Adaptive(minSize = 160.dp),
-                        contentPadding = PaddingValues(12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalItemSpacing = 10.dp,
+                        columns = StaggeredGridCells.Adaptive(minSize = WalloraDesignSystem.spacing.gridMinSize),
+                        contentPadding = PaddingValues(WalloraDesignSystem.spacing.medium),
+                        horizontalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.gridSpacing),
+                        verticalItemSpacing = WalloraDesignSystem.spacing.gridSpacing,
                         modifier = Modifier.fillMaxSize(),
                     ) {
                         // Today's #1 Trending Hero Banner
@@ -214,7 +213,7 @@ internal fun PopularPhotosScreen(
                         if (popularPhotos.loadState.append is LoadState.Error || popularPhotos.loadState.refresh is LoadState.Error) {
                             item(span = StaggeredGridItemSpan.FullLine) {
                                 androidx.compose.material3.TextButton(onClick = { popularPhotos.retry() }) {
-                                    Text("저장된 목록입니다 · 다시 연결")
+                                    Text("Saved catalog · Reconnect")
                                 }
                             }
                         }
@@ -223,7 +222,7 @@ internal fun PopularPhotosScreen(
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(16.dp),
+                                        .padding(WalloraDesignSystem.spacing.large),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     CircularProgressIndicator()
@@ -252,12 +251,12 @@ private fun PopularHeroTrendingBanner(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .height(240.dp)
-            .padding(bottom = 6.dp)
-            .clip(RoundedCornerShape(24.dp))
+            .height(WalloraDesignSystem.spacing.heroBannerHeight)
+            .padding(bottom = WalloraDesignSystem.spacing.compact)
+            .clip(WalloraDesignSystem.shapes.heroCard)
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(24.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+        shape = WalloraDesignSystem.shapes.heroCard,
+        elevation = CardDefaults.cardElevation(defaultElevation = WalloraDesignSystem.spacing.compact),
     ) {
         Box(
             modifier = Modifier
@@ -279,23 +278,23 @@ private fun PopularHeroTrendingBanner(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(14.dp),
+                    .padding(WalloraDesignSystem.spacing.semiLarge),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(WalloraDesignSystem.shapes.chip)
                         .background(
                             Brush.horizontalGradient(
-                                listOf(Color(0xFFFFD700), Color(0xFFFFA500))
+                                listOf(WalloraDesignSystem.colors.rankGold, WalloraDesignSystem.colors.rankOrange)
                             )
                         )
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                        .padding(horizontal = WalloraDesignSystem.spacing.medium, vertical = WalloraDesignSystem.spacing.extraSmall),
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.extraSmall),
                     ) {
                         Text(
                             text = "👑 TODAY'S #1 TRENDING",
@@ -307,16 +306,16 @@ private fun PopularHeroTrendingBanner(
                 }
 
                 Surface(
-                    color = Color.Black.copy(alpha = 0.55f),
-                    shape = CircleShape,
-                    modifier = Modifier.size(36.dp),
+                    color = WalloraDesignSystem.colors.overlayBackground,
+                    shape = WalloraDesignSystem.shapes.pill,
+                    modifier = Modifier.size(WalloraDesignSystem.spacing.iconButtonMedium),
                 ) {
                     IconButton(onClick = onBookmarkToggle) {
                         Icon(
                             imageVector = if (isBookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-                            contentDescription = "보관함",
-                            tint = if (isBookmarked) Color(0xFFFFD166) else Color.White,
-                            modifier = Modifier.size(20.dp),
+                            contentDescription = "Archive",
+                            tint = if (isBookmarked) WalloraDesignSystem.colors.goldBookmark else Color.White,
+                            modifier = Modifier.size(WalloraDesignSystem.spacing.extraLarge),
                         )
                     }
                 }
@@ -329,10 +328,10 @@ private fun PopularHeroTrendingBanner(
                     .fillMaxWidth()
                     .background(
                         Brush.verticalGradient(
-                            colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.88f))
+                            colors = listOf(Color.Transparent, WalloraDesignSystem.colors.scrimDark)
                         )
                     )
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                    .padding(horizontal = WalloraDesignSystem.spacing.large, vertical = WalloraDesignSystem.spacing.semiLarge),
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -355,13 +354,13 @@ private fun PopularHeroTrendingBanner(
 
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(WalloraDesignSystem.spacing.extraSmall),
                     ) {
                         Icon(
                             imageVector = Icons.Default.Favorite,
                             contentDescription = null,
-                            tint = Color(0xFFFF6B81),
-                            modifier = Modifier.size(16.dp),
+                            tint = WalloraDesignSystem.colors.heartRed,
+                            modifier = Modifier.size(WalloraDesignSystem.spacing.large),
                         )
                         Text(
                             text = "${photo.likes}",

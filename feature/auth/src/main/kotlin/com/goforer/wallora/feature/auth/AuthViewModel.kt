@@ -23,8 +23,8 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 enum class AuthTab(val title: String) {
-    SIGN_IN("로그인"),
-    SIGN_UP("SNS · Unsplash 회원가입"),
+    SIGN_IN("Sign In"),
+    SIGN_UP("SNS · Unsplash Sign Up"),
 }
 
 data class SocialDialogPrompt(
@@ -125,7 +125,7 @@ class AuthViewModel @Inject constructor(
         _uiState.update { it.copy(socialDialogPrompt = null) }
     }
 
-    /** ID / Password 로그인 실행 */
+    /** Execute ID / Password sign in */
     fun onSubmitIdPasswordSignIn() {
         val state = _uiState.value
         viewModelScope.launch {
@@ -134,20 +134,20 @@ class AuthViewModel @Inject constructor(
                 identifier = state.signInIdentifier,
                 rawPassword = state.signInPassword,
             ).onSuccess { session ->
-                _effect.send(AuthEffect.ShowMessage("${session.displayName}님, 환영합니다!"))
+                _effect.send(AuthEffect.ShowMessage("Welcome ${session.displayName}!"))
                 }.onFailure { e ->
-                _effect.send(AuthEffect.ShowMessage(e.localizedMessage ?: "로그인에 실패했습니다."))
+                _effect.send(AuthEffect.ShowMessage(e.localizedMessage ?: "Sign-in failed."))
             }
             _uiState.update { it.copy(isLoading = false) }
         }
     }
 
-    /** SNS 소셜 인증 + ID/Password 회원가입 제출 */
+    /** Submit SNS social auth + ID/Password sign up */
     fun onSubmitSignUp() {
         val state = _uiState.value
         if (state.signUpPassword != state.signUpPasswordConfirm) {
             viewModelScope.launch {
-                _effect.send(AuthEffect.ShowMessage("비밀번호와 비밀번호 확인이 일치하지 않습니다."))
+                _effect.send(AuthEffect.ShowMessage("Passwords do not match."))
             }
             return
         }
@@ -163,10 +163,10 @@ class AuthViewModel @Inject constructor(
                     verifiedSocialProfile = state.verifiedSocialProfile,
                 )
             ).onSuccess { session ->
-                val socialNote = session.signUpSocialProvider?.let { " (${it.badgeText} 연동)" }.orEmpty()
+                val socialNote = session.signUpSocialProvider?.let { " (${it.badgeText} linked)" }.orEmpty()
                 _effect.send(
                     AuthEffect.ShowMessage(
-                        "회원가입 완료$socialNote! 이제 배경화면 다운로드 및 적용이 가능합니다."
+                        "Registration completed$socialNote! You can now download and apply wallpapers."
                     )
                 )
                 if (!session.isUnsplashBearerConnected && getOAuthConfigUseCase.hasLiveConfig(AuthProvider.UNSPLASH_OAUTH)) {
@@ -180,16 +180,16 @@ class AuthViewModel @Inject constructor(
                     }
                 }
             }.onFailure { e ->
-                _effect.send(AuthEffect.ShowMessage(e.localizedMessage ?: "회원가입에 실패했습니다."))
+                _effect.send(AuthEffect.ShowMessage(e.localizedMessage ?: "Sign-up failed."))
             }
             _uiState.update { it.copy(isLoading = false) }
         }
     }
 
     /**
-     * Google / Facebook / 카카오톡 소셜 버튼 클릭 처리
-     * - forSignUpFormOnly == true: 회원가입 탭에서 소셜 본인인증 수행 후 ID/PW 가입 폼 자동 채움
-     * - forSignUpFormOnly == false: 로그인 탭에서 소셜 계정으로 즉시 로그인 (또는 간편 가입)
+     * Google / Facebook / KakaoTalk social button click handler
+     * - forSignUpFormOnly == true: Perform social identity verification in Sign Up tab and auto-fill ID/PW form
+     * - forSignUpFormOnly == false: Immediately sign in (or quick sign up) with social account in Sign In tab
      */
     init {
         viewModelScope.launch {
@@ -221,14 +221,14 @@ class AuthViewModel @Inject constructor(
                 }
                 getOAuthConfigUseCase.demo && provider.isSocialProvider ->
                     _uiState.update { it.copy(socialDialogPrompt = SocialDialogPrompt(provider, forSignUpFormOnly)) }
-                else -> _effect.send(AuthEffect.ShowMessage("이 로그인 수단은 아직 설정되지 않았습니다."))
+                else -> _effect.send(AuthEffect.ShowMessage("This login method is not configured yet."))
             }
         }
     }
 
     fun onGoogleCancelled() {
         cancel()
-        viewModelScope.launch { _effect.send(AuthEffect.ShowMessage("Google 인증을 완료하지 못했습니다. 다시 시도하세요.")) }
+        viewModelScope.launch { _effect.send(AuthEffect.ShowMessage("Failed to complete Google authentication. Please try again.")) }
     }
 
     fun onSocialProfileVerified(profile: SocialSignUpProfile, forSignUpFormOnly: Boolean, nonce: String = "") {
@@ -249,24 +249,24 @@ class AuthViewModel @Inject constructor(
                             if (unsplashUrl != null) {
                                 _effect.send(
                                     AuthEffect.ShowMessage(
-                                        "${profile.provider.badgeText} 로그인 성공! Unsplash OAuth 계정을 연동합니다."
+                                        "${profile.provider.badgeText} sign-in successful! Connecting Unsplash OAuth account."
                                     )
                                 )
                                 _effect.send(AuthEffect.OpenCustomTab(unsplashUrl))
                             }
                         } else if (session.isAuthenticated) {
                             val unsplashInfo = if (session.isUnsplashBearerConnected) {
-                                " (Unsplash 계정 @${session.unsplashUsername} 연동 완료)"
+                                " (Unsplash account @${session.unsplashUsername} connected)"
                             } else ""
                             _effect.send(
                                 AuthEffect.ShowMessage(
-                                    "${session.displayName}님, ${session.activeProvider.badgeText} 소셜 로그인 성공!$unsplashInfo"
+                                    "Welcome ${session.displayName}! Signed in with ${session.activeProvider.badgeText}!$unsplashInfo"
                                 )
                             )
                         }
                     }
                 }
-                .onFailure { _effect.send(AuthEffect.ShowMessage("소셜 인증 실패 또는 기존 가입 계정입니다. 로그인 탭을 확인하세요.")) }
+                .onFailure { _effect.send(AuthEffect.ShowMessage("Social authentication failed or account already registered. Please check the Sign In tab.")) }
             _uiState.update { it.copy(isLoading = false) }
         }
     }
